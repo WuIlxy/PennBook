@@ -1,0 +1,53 @@
+<!--
+ * PennBook Sidebar Partial
+ * Reusable navigation component for portfolio display.
+ -->
+<!-- PennBook Sidebar Navigation -->
+<nav class="pennbook-sidebar">
+    <div class="sidebar-logo" onclick="window.location.href='/home'">
+        <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+    </div>
+
+    <% if (typeof actionButton !== 'undefined' && actionButton) { %>
+    <div class="sidebar-action">
+        <button class="action-btn" id="actionbutton">
+            <span class="btn-icon"><%= actionButton.icon || '✨' %></span>
+            <span><%= actionButton.text || 'Action' %></span>
+        </button>
+    </div>
+    <% } %>
+
+    <nav class="sidebar-nav">
+        <a href="/home" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'home' ? 'active' : '' %>" data-tooltip="Home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Home</span>
+        </a>
+        <a href="/friends" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'friends' ? 'active' : '' %>" data-tooltip="Friends">
+            <span class="nav-icon">👯</span>
+            <span class="nav-text">Friends</span>
+        </a>
+        <a href="/news" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'news' ? 'active' : '' %>" data-tooltip="News">
+            <span class="nav-icon">📰</span>
+            <span class="nav-text">News Feed</span>
+        </a>
+        <a href="/groups" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'groups' ? 'active' : '' %>" data-tooltip="Groups">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Groups</span>
+        </a>
+        <a href="/chats" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'chats' ? 'active' : '' %>" data-tooltip="Chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">Chats</span>
+        </a>
+        <a href="/account" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'account' ? 'active' : '' %>" data-tooltip="Account">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout? 👋')">
+            <span class="nav-icon">🚪</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</nav>

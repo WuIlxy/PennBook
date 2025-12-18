@@ -1,0 +1,602 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>PennBook - Signup</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style type="text/css">
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, html {
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: linear-gradient(135deg, #011F5B 0%, #1a3a7a 50%, #990000 100%);
+      position: relative;
+    }
+
+    /* Bouncing NETS Background */
+    .nets-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .nets-word {
+      position: absolute;
+      font-size: 80px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.08);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .nets-1 {
+      animation: bounce1 8s ease-in-out infinite;
+      top: 10%;
+      left: 5%;
+    }
+
+    .nets-2 {
+      animation: bounce2 10s ease-in-out infinite;
+      top: 30%;
+      right: 10%;
+      font-size: 60px;
+    }
+
+    .nets-3 {
+      animation: bounce3 12s ease-in-out infinite;
+      bottom: 20%;
+      left: 15%;
+      font-size: 100px;
+    }
+
+    .nets-4 {
+      animation: bounce4 9s ease-in-out infinite;
+      top: 60%;
+      right: 5%;
+      font-size: 70px;
+    }
+
+    .nets-5 {
+      animation: bounce5 11s ease-in-out infinite;
+      top: 80%;
+      left: 40%;
+      font-size: 50px;
+    }
+
+    .nets-6 {
+      animation: bounce6 7s ease-in-out infinite;
+      top: 5%;
+      right: 30%;
+      font-size: 90px;
+    }
+
+    @keyframes bounce1 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(100px, 50px) rotate(5deg); }
+      50% { transform: translate(50px, 100px) rotate(-3deg); }
+      75% { transform: translate(-30px, 60px) rotate(2deg); }
+    }
+
+    @keyframes bounce2 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-80px, 70px) rotate(-5deg); }
+      50% { transform: translate(-40px, -50px) rotate(4deg); }
+      75% { transform: translate(60px, 30px) rotate(-2deg); }
+    }
+
+    @keyframes bounce3 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(70px, -60px) rotate(3deg); }
+      50% { transform: translate(120px, 40px) rotate(-4deg); }
+      75% { transform: translate(40px, -30px) rotate(2deg); }
+    }
+
+    @keyframes bounce4 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-60px, -40px) rotate(-3deg); }
+      50% { transform: translate(30px, -80px) rotate(5deg); }
+      75% { transform: translate(-40px, 50px) rotate(-2deg); }
+    }
+
+    @keyframes bounce5 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(90px, -30px) rotate(4deg); }
+      50% { transform: translate(-50px, -60px) rotate(-3deg); }
+      75% { transform: translate(30px, 40px) rotate(2deg); }
+    }
+
+    @keyframes bounce6 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-70px, 80px) rotate(-4deg); }
+      50% { transform: translate(40px, 50px) rotate(3deg); }
+      75% { transform: translate(-30px, -40px) rotate(-2deg); }
+    }
+
+    /* Content Wrapper */
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+    }
+
+    /* App Title */
+    .app-title {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .app-title h1 {
+      font-size: 56px;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: -2px;
+      line-height: 1;
+      text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .app-title .penn {
+      color: #fff;
+    }
+
+    .app-title .book {
+      color: #ffcccc;
+    }
+
+    .app-title .tagline {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 16px;
+      margin-top: 8px;
+      font-weight: 300;
+      letter-spacing: 2px;
+    }
+
+    /* Signup Box */
+    .signup-box {
+      max-width: 480px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .signup-box h4 {
+      text-align: center;
+      color: #011F5B;
+      margin-bottom: 25px;
+      font-weight: 700;
+      font-size: 24px;
+    }
+
+    /* Floating Label Input */
+    .floating-label {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .floating-label input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      outline: none;
+      transition: all 0.3s ease;
+      background: #fff;
+    }
+
+    .floating-label input:focus {
+      border-color: #011F5B;
+      box-shadow: 0 0 0 3px rgba(1, 31, 91, 0.1);
+    }
+
+    .floating-label label {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      color: #999;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      background: transparent;
+      padding: 0 4px;
+    }
+
+    .floating-label input:focus ~ label,
+    .floating-label input:not(:placeholder-shown) ~ label {
+      top: 0;
+      left: 10px;
+      font-size: 12px;
+      color: #011F5B;
+      background: #fff;
+      font-weight: 500;
+    }
+
+    .floating-label input:focus ~ label {
+      color: #990000;
+    }
+
+    /* Interests Section */
+    .interests-section {
+      margin-bottom: 25px;
+    }
+
+    .interests-section p {
+      color: #333;
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .interests-section .hint {
+      font-size: 12px;
+      color: #666;
+      font-weight: 400;
+      margin-left: 5px;
+    }
+
+    #interestsContainer {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border: 2px solid #eee;
+    }
+
+    #interestsContainer label {
+      display: flex;
+      align-items: center;
+      padding: 8px 10px;
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 13px;
+      color: #333;
+      border: 1px solid transparent;
+    }
+
+    #interestsContainer label:hover {
+      background: #e8f4ff;
+      border-color: #011F5B;
+    }
+
+    #interestsContainer input[type="checkbox"] {
+      margin-right: 8px;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    #interestsContainer input[type="checkbox"]:checked + span {
+      color: #011F5B;
+      font-weight: 500;
+    }
+
+    /* Submit Button */
+    .signup-box input[type="submit"] {
+      width: 100%;
+      background: linear-gradient(135deg, #011F5B 0%, #990000 100%);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .signup-box input[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(1, 31, 91, 0.4);
+    }
+
+    /* Error Message */
+    .error-message {
+      background: #fff3f3;
+      border: 1px solid #ffcccc;
+      color: #990000;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    /* Login Link Box */
+    .login-box {
+      max-width: 480px;
+      width: 100%;
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .login-box input[type="submit"] {
+      width: 100%;
+      background: transparent;
+      color: #011F5B;
+      border: 2px solid #011F5B;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .login-box input[type="submit"]:hover {
+      background: #011F5B;
+      color: white;
+    }
+
+  </style>
+</head>
+
+<body>
+    <!-- Bouncing NETS Background -->
+    <div class="nets-container">
+        <div class="nets-word nets-1">NETS</div>
+        <div class="nets-word nets-2">NETS</div>
+        <div class="nets-word nets-3">NETS</div>
+        <div class="nets-word nets-4">NETS</div>
+        <div class="nets-word nets-5">NETS</div>
+        <div class="nets-word nets-6">NETS</div>
+    </div>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+        <!-- App Title -->
+        <div class="app-title">
+            <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+            <p class="tagline">Join the Penn community</p>
+        </div>
+
+        <div class="signup-box">
+            <h4>Create Your Account</h4>
+
+            <%if (message !=null) { %>
+                <div class="error-message">
+                    <%= message %>
+                </div>
+            <% } %>
+
+            <div class="interests-section">
+                <p>Select Your Interests <span class="hint">(pick at least 2)</span></p>
+                <div id="interestsContainer">
+                    <label><input type="checkbox" value="ARTS"><span>Arts</span></label>
+                    <label><input type="checkbox" value="ARTS & CULTURE"><span>Arts & Culture</span></label>
+                    <label><input type="checkbox" value="BLACK VOICES"><span>Black Voices</span></label>
+                    <label><input type="checkbox" value="BUSINESS"><span>Business</span></label>
+                    <label><input type="checkbox" value="COLLEGE"><span>College</span></label>
+                    <label><input type="checkbox" value="COMEDY"><span>Comedy</span></label>
+                    <label><input type="checkbox" value="CRIME"><span>Crime</span></label>
+                    <label><input type="checkbox" value="CULTURE & ARTS"><span>Culture & Arts</span></label>
+                    <label><input type="checkbox" value="DIVORCE"><span>Divorce</span></label>
+                    <label><input type="checkbox" value="EDUCATION"><span>Education</span></label>
+                    <label><input type="checkbox" value="ENTERTAINMENT"><span>Entertainment</span></label>
+                    <label><input type="checkbox" value="ENVIRONMENT"><span>Environment</span></label>
+                    <label><input type="checkbox" value="FIFTY"><span>Fifty</span></label>
+                    <label><input type="checkbox" value="FOOD & DRINK"><span>Food & Drink</span></label>
+                    <label><input type="checkbox" value="GOOD NEWS"><span>Good News</span></label>
+                    <label><input type="checkbox" value="GREEN"><span>Green</span></label>
+                    <label><input type="checkbox" value="HEALTHY LIVING"><span>Healthy Living</span></label>
+                    <label><input type="checkbox" value="HOME & LIVING"><span>Home & Living</span></label>
+                    <label><input type="checkbox" value="IMPACT"><span>Impact</span></label>
+                    <label><input type="checkbox" value="LATINO VOICES"><span>Latino Voices</span></label>
+                    <label><input type="checkbox" value="MEDIA"><span>Media</span></label>
+                    <label><input type="checkbox" value="MONEY"><span>Money</span></label>
+                    <label><input type="checkbox" value="PARENTING"><span>Parenting</span></label>
+                    <label><input type="checkbox" value="PARENTS"><span>Parents</span></label>
+                    <label><input type="checkbox" value="POLITICS"><span>Politics</span></label>
+                    <label><input type="checkbox" value="QUEER VOICES"><span>Queer Voices</span></label>
+                    <label><input type="checkbox" value="RELIGION"><span>Religion</span></label>
+                    <label><input type="checkbox" value="SCIENCE"><span>Science</span></label>
+                    <label><input type="checkbox" value="SPORTS"><span>Sports</span></label>
+                    <label><input type="checkbox" value="STYLE"><span>Style</span></label>
+                    <label><input type="checkbox" value="STYLE & BEAUTY"><span>Style & Beauty</span></label>
+                    <label><input type="checkbox" value="TASTE"><span>Taste</span></label>
+                    <label><input type="checkbox" value="TECH"><span>Tech</span></label>
+                    <label><input type="checkbox" value="THE WORLDPOST"><span>The Worldpost</span></label>
+                    <label><input type="checkbox" value="TRAVEL"><span>Travel</span></label>
+                    <label><input type="checkbox" value="WEDDINGS"><span>Weddings</span></label>
+                    <label><input type="checkbox" value="WEIRD NEWS"><span>Weird News</span></label>
+                    <label><input type="checkbox" value="WELLNESS"><span>Wellness</span></label>
+                    <label><input type="checkbox" value="WOMEN"><span>Women</span></label>
+                    <label><input type="checkbox" value="WORLDPOST"><span>Worldpost</span></label>
+                </div>
+            </div>
+
+            <form id="signupForm">
+                <div class="floating-label">
+                    <input type="text" name="username" id="username" placeholder=" " required>
+                    <label for="username">Username</label>
+                </div>
+
+                <div class="floating-label">
+                    <input type="text" name="firstName" id="firstName" placeholder=" " required>
+                    <label for="firstName">First Name</label>
+                </div>
+
+                <div class="floating-label">
+                    <input type="text" name="lastName" id="lastName" placeholder=" " required>
+                    <label for="lastName">Last Name</label>
+                </div>
+
+                <div class="floating-label">
+                    <input type="text" name="affiliation" id="affiliation" placeholder=" " required>
+                    <label for="affiliation">Affiliation</label>
+                </div>
+
+                <div class="floating-label">
+                    <input type="email" name="email" id="email" placeholder=" " required>
+                    <label for="email">Email</label>
+                </div>
+
+                <div class="floating-label">
+                    <input type="date" name="birthday" id="birthday" placeholder=" " required>
+                    <label for="birthday">Birthday</label>
+                </div>
+
+                <div class="floating-label">
+                    <input type="password" name="pass" id="pass" placeholder=" " required>
+                    <label for="pass">Password</label>
+                </div>
+
+                <input type="submit" value="Create Account">
+            </form>
+        </div>
+
+        <div class="login-box">
+            <form action="/" method="get">
+                <input type="submit" value="Already Have an Account? Login">
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        const loginResponse = await fetch('/api/users/current'); // get login
+        if (loginResponse.ok) {
+            window.location.href = "/home";
+        }
+        let interests = []
+        const container = document.getElementById("interestsContainer");
+
+        container.addEventListener("change", (e) => { // check current interest list
+            if (e.target.type !== "checkbox") {
+                return;
+            }
+            const value = e.target.value;
+            const selected = e.target.checked;
+            const originallyHad = interests.includes(value);
+            if (selected && !originallyHad) {
+                interests.push(value);
+            }
+            if (!selected && originallyHad) {
+                interests = interests.filter(x => x !== value);
+            }
+        });
+
+        document.getElementById("signupForm").addEventListener("submit", async function (e) {
+            e.preventDefault(); // stop normal page navigation
+            if (interests.length < 2) { // stop from not having enought interests
+                alert("Pick at least 2 interests.");
+                return;
+            }
+
+            const select = document.getElementById("interests");
+            const form = e.target;
+            const data = new FormData(form);
+            const username = data.get("username"); // get user's data
+            const firstName = data.get("firstName");
+            const lastName = data.get("lastName");
+            const affiliation = data.get("affiliation");
+            const email = data.get("email");
+            const birthday = new Date(data.get("birthday"));
+            const pass = data.get("pass");
+
+            if (isNaN(birthday) || birthday > new Date()) {
+                alert("Pick a valid birthday.");
+                return;
+            }
+
+            if (!/.+@.+?\..+/.test(email)) {
+                alert("Pick a valid email.");
+                return;
+            }
+
+            try {
+                const res = await fetch("/api/users", { // create user
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        username,
+                        firstName,
+                        lastName,
+                        affiliation,
+                        email,
+                        birthday,
+                        pass
+                    })
+                });
+                if (!res.ok) {
+                    const response = await res.json();
+                    alert(response.error); // alert about errors (existing username, improper email, improper date
+                    return;
+                } else {
+                    const login = await res.json();
+                    let counter = 0;
+                    for (const interest of interests) {
+                        const res = await fetch("/api/news/interests", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                newsType: interest
+                            })
+                        });
+                        console.log(await res.json());
+                        counter++;
+                        if (counter === interests.length) { // make sure all interests have been added
+                            window.location.href = "/home"; // send home
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Fetch error:", err);
+            }
+        });
+
+        // Make date input label float on load if it has a value
+        const birthdayInput = document.getElementById('birthday');
+        birthdayInput.addEventListener('focus', function() {
+            this.parentElement.querySelector('label').style.top = '0';
+            this.parentElement.querySelector('label').style.fontSize = '12px';
+            this.parentElement.querySelector('label').style.background = '#fff';
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,318 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennBook - Chats</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .content-container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+        }
+
+        .page-header h1 {
+            color: #262626;
+            font-size: 28px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            padding: 16px 24px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .action-buttons .new-chat-btn {
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+        }
+
+        .action-buttons .new-chat-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(131, 58, 180, 0.4);
+        }
+
+        .action-buttons .invites-btn {
+            background: white;
+            color: #833ab4;
+            border: 2px solid #833ab4;
+        }
+
+        .action-buttons .invites-btn:hover {
+            background: #833ab4;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(131, 58, 180, 0.3);
+        }
+
+        .chat {
+            padding: 20px 25px;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .chat:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .chat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .chat-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #262626;
+        }
+
+        .chat-arrow {
+            margin-left: auto;
+            font-size: 20px;
+            color: #ccc;
+            transition: all 0.3s ease;
+        }
+
+        .chat:hover .chat-arrow {
+            color: #833ab4;
+            transform: translateX(5px);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            font-size: 16px;
+            color: #666;
+            width: 100%;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .empty-state .emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<nav class="pennbook-sidebar">
+    <div class="sidebar-logo" onclick="window.location.href='/home'">
+        <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/home" class="nav-item" data-tooltip="Home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Home</span>
+        </a>
+        <a href="/friends" class="nav-item" data-tooltip="Friends">
+            <span class="nav-icon">👯</span>
+            <span class="nav-text">Friends</span>
+        </a>
+        <a href="/news" class="nav-item" data-tooltip="News">
+            <span class="nav-icon">📰</span>
+            <span class="nav-text">News Feed</span>
+        </a>
+        <a href="/groups" class="nav-item" data-tooltip="Groups">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Groups</span>
+        </a>
+        <a href="/chats" class="nav-item active" data-tooltip="Chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">Chats</span>
+        </a>
+        <a href="/account" class="nav-item" data-tooltip="Account">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout? 👋')">
+            <span class="nav-icon">🚪</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="content-container">
+        <div class="page-header">
+            <h1><span>💬</span> Chats</h1>
+        </div>
+
+        <div class="action-buttons">
+            <button class="new-chat-btn" id="actionbutton">
+                <span>✨</span> New Chat
+            </button>
+            <button class="invites-btn" id="invitesbutton">
+                <span>📩</span> View Invites
+            </button>
+        </div>
+
+        <div id="chatContainer">
+            <div class="loading">
+                <span style="font-size: 30px; display: block; margin-bottom: 10px;">🔄</span>
+                Loading your chats...
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("actionbutton").onclick = function() {
+        window.location.href = "/createchat";
+    }
+    document.getElementById("invitesbutton").onclick = function() {
+        window.location.href = "/chatinvites";
+    }
+</script>
+
+<script type="module">
+    const loginResponse = await fetch('/api/users/current');
+    const loginJSON = await loginResponse.json();
+    const login = loginJSON.data;
+    if (!login) {
+        window.location.href = "/";
+    }
+
+    const createChatsTable = async function(chats) {
+        if (chats.length === 0) {
+            document.getElementById("chatContainer").innerHTML = `
+                <div class="empty-state">
+                    <div class="emoji">💬</div>
+                    <p>No chats yet!<br>Start a new conversation with your friends.</p>
+                </div>`;
+            return;
+        }
+
+        let html = "";
+        for (let i = 0; i < chats.length; i++) {
+            const c = chats[i];
+            const chatId = c.chat_id.S;
+            const chatName = c.chat_name.S;
+
+            html += `<div class="chat" onclick="window.location.href = '/chat?chat_id=${chatId}'">
+                <div class="chat-icon">💭</div>
+                <div class="chat-name">${chatName}</div>
+                <div class="chat-arrow">→</div>
+            </div>`;
+        }
+
+        document.getElementById("chatContainer").innerHTML = html;
+    };
+
+    async function loadChats() {
+        try {
+            const response = await fetch(`/api/chats/user`);
+            if (!response.ok) {
+                document.getElementById("chatContainer").innerHTML = `
+                    <div class="loading">😕 Error loading chats.</div>`;
+                return;
+            }
+
+            const { data } = await response.json();
+            await createChatsTable(data);
+        } catch (e) {
+            console.log(e);
+            document.getElementById("chatContainer").innerHTML = `
+                <div class="loading">😕 Failed to load chats.</div>`;
+        }
+        setTimeout(loadChats, 15000);
+    }
+
+    await loadChats();
+</script>
+</body>
+</html>

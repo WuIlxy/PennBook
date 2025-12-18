@@ -1,0 +1,935 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title id="title">PennBook - Group</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #5f2c82 0%, #49a09d 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .content-container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .page-header h1 {
+            color: #262626;
+            font-size: 28px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .group-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 58, 180, 0.3);
+        }
+
+        .action-btn.secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .action-btn.secondary:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+        }
+
+        .action-btn.danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(238, 90, 90, 0.3);
+        }
+
+        .post {
+            padding: 25px;
+            border: none;
+            border-radius: 20px;
+            background: white;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .post:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .comment {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 15px;
+            background: #f8f9fa;
+            margin-top: 15px;
+            border-left: 4px solid #5f2c82;
+        }
+
+        .poster {
+            color: #5f2c82;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+
+        .time {
+            color: #8e8e8e;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .post-content {
+            margin: 15px 0;
+            color: #262626;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .post-image {
+            max-width: 100%;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+        
+        .pagination {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            width: 100%;
+        }
+
+        .pagination button {
+            padding: 14px 35px;
+            background: white;
+            color: #833ab4;
+            border: 2px solid #833ab4;
+            border-radius: 25px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 100%);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 58, 180, 0.3);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            font-size: 16px;
+            color: #666;
+            width: 100%;
+        }
+
+        #feedContainer {
+            width: 100%;
+        }
+
+        .new-posts-banner {
+            display: none;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 8px 25px rgba(131, 58, 180, 0.4);
+            transition: all 0.3s ease;
+            animation: slideDown 0.3s ease;
+        }
+
+        .new-posts-banner:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(131, 58, 180, 0.5);
+        }
+
+        .new-posts-banner.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Post Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .post-modal {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #262626;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 5px;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: #262626;
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-post-content {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .modal-post-content .poster {
+            margin-left: 0;
+        }
+
+        .modal-post-content .post-content {
+            margin: 12px 0;
+        }
+
+        .modal-post-content .post-image {
+            max-height: 300px;
+        }
+
+        .modal-comments {
+            margin-bottom: 20px;
+        }
+
+        .modal-comments .comment {
+            margin-top: 12px;
+        }
+
+        .modal-comments .comment:first-child {
+            margin-top: 0;
+        }
+
+        .modal-comment-form {
+            padding: 20px 25px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .modal-comment-form textarea {
+            width: 100%;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            padding: 15px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 14px;
+            resize: none;
+            min-height: 80px;
+            transition: border-color 0.3s;
+        }
+
+        .modal-comment-form textarea:focus {
+            outline: none;
+            border-color: #833ab4;
+        }
+
+        .modal-comment-form button {
+            margin-top: 12px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .modal-comment-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 58, 180, 0.3);
+        }
+
+        .modal-comment-form button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<nav class="pennbook-sidebar">
+    <div class="sidebar-logo" onclick="window.location.href='/home'">
+        <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/home" class="nav-item" data-tooltip="Home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Home</span>
+        </a>
+        <a href="/friends" class="nav-item" data-tooltip="Friends">
+            <span class="nav-icon">👯</span>
+            <span class="nav-text">Friends</span>
+        </a>
+        <a href="/news" class="nav-item" data-tooltip="News">
+            <span class="nav-icon">📰</span>
+            <span class="nav-text">News Feed</span>
+        </a>
+        <a href="/groups" class="nav-item active" data-tooltip="Groups">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Groups</span>
+        </a>
+        <a href="/chats" class="nav-item" data-tooltip="Chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">Chats</span>
+        </a>
+        <a href="/account" class="nav-item" data-tooltip="Account">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout? 👋')">
+            <span class="nav-icon">🚪</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="content-container">
+        <div class="page-header">
+            <h1><span>👥</span> <span id="groupname">Group</span></h1>
+            <div class="group-actions">
+                <button class="action-btn primary" id="postbutton">✨ Post to Group</button>
+                <button class="action-btn secondary" id="leavebutton">🚪 Leave Group</button>
+            </div>
+        </div>
+
+        <div class="new-posts-banner" id="newPostsBanner" onclick="loadNewPosts()">
+            <span>🔔 New posts available! Click to refresh</span>
+        </div>
+
+        <div id="feedContainer">
+            <div class="loading">
+                <span style="font-size: 30px; display: block; margin-bottom: 10px;">🔄</span>
+                Loading posts...
+            </div>
+        </div>
+
+        <div class="pagination">
+            <button id="prevPage">← Previous</button>
+            <button id="nextPage">Next →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Post Comment Modal -->
+<div class="modal-overlay" id="postModal">
+    <div class="post-modal">
+        <div class="modal-header">
+            <h3>Post</h3>
+            <button class="modal-close" id="modalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-post-content" id="modalPostContent">
+                <!-- Post content will be injected here -->
+            </div>
+            <div class="modal-comments" id="modalComments">
+                <!-- Comments will be injected here -->
+            </div>
+        </div>
+        <div class="modal-comment-form">
+            <textarea id="commentInput" placeholder="Write a comment..."></textarea>
+            <button id="submitComment">Post Comment</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    const urlParams = new URLSearchParams(window.location.search);
+    const groupId = urlParams.get("group_id");
+    const loginResponse = await fetch('/api/users/current');
+    const loginJSON = await loginResponse.json();
+    const login = loginJSON.data;
+    if (!login) {
+        window.location.href = "/";
+    } else if (!groupId) {
+        window.location.href = "/home";
+    }
+    const memberResponse = await fetch(`/api/groups/members?group_id=${groupId}&user_id=${login.user_id.S}`);
+    const memberJSON = await memberResponse.json();
+    if (memberResponse.ok) {
+        const groupResponse = await fetch(`/api/groups/${groupId}`);
+        const groupJSON = await groupResponse.json();
+        const group = groupJSON.data;
+
+        if (group.creator_id.S === login.user_id.S) {
+            const requestsButton = document.getElementById("leavebutton");
+            requestsButton.innerHTML = "📋 View Join Requests";
+            requestsButton.className = "action-btn secondary";
+            requestsButton.onclick = function() {
+                window.location.href = `/grouprequests?group_id=${groupId}`
+            }
+        } else {
+            const leaveButton = document.getElementById("leavebutton");
+            leaveButton.innerHTML = "🚪 Leave Group";
+            leaveButton.className = "action-btn danger";
+            leaveButton.onclick = async function() {
+                if (!confirm("Are you sure you want to leave this group?")) return;
+                const res = await fetch(`/api/groups/members`, {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ group_id: groupId, user_id: login.user_id.S })
+                });
+                if (res.ok) {
+                    window.location.href = "/groups";
+                } else {
+                    alert("There was an error when attempting to leave group 😕");
+                }
+            }
+        }
+
+        const postButton = document.getElementById("postbutton");
+        postButton.onclick = function() {
+            window.location.href = `/creategrouppost?group_id=${groupId}`;
+        }
+    }
+</script>
+
+<script type="module">
+    const urlParams = new URLSearchParams(window.location.search);
+    const groupId = urlParams.get("group_id");
+
+    let page = 0;
+    const formatter = new Intl.DateTimeFormat('en-US', {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    });
+
+    const constructFeedHTML = async function(feed) {
+        if (feed.length === 0) {
+            document.getElementById("feedContainer").innerHTML = `
+                <div class="loading">
+                    <span style="font-size: 40px; display: block; margin-bottom: 15px;">📝</span>
+                    No posts yet. Be the first to share!
+                </div>`;
+            return;
+        }
+
+        var html = "";
+        for (var i = 0; i < feed.length; i++) {
+            try {
+                const current = feed[i];
+
+                const content = current.content.S;
+                const imageUrl = current.image_url && current.image_url.S ? current.image_url.S : null;
+                const time = formatter.format(new Date(current.clock.S));
+                const posterRes = await fetch(`/api/users/${current.creator_id.S}`);
+                let poster = "Deleted user";
+                if (posterRes.ok) {
+                    const posterResponse = await posterRes.json();
+                    poster = posterResponse.data.username.S;
+                }
+
+                const commentRes = await fetch(`/api/posts/comments/post/` + current.post_id.S);
+                const commentResponse = await commentRes.json();
+                const comments = commentResponse.data;
+                const commentsHTML = await Promise.all(comments.map(async x => {
+                    const commentTime = formatter.format(new Date(x.clock.S));
+                    const commentPosterRes = await fetch(`/api/users/${x.creator_id.S}`);
+                    let commentPoster = "Deleted user";
+                    if (commentPosterRes.ok) {
+                        const commentPosterResponse = await commentPosterRes.json();
+                        commentPoster = commentPosterResponse.data.username.S;
+                    }
+                    const commentContent = x.content.S;
+
+                    return `<div class="comment">
+                        <span class="time">${commentTime}</span>
+                        <span class="poster">${commentPoster}</span>
+                        <div style="margin-top: 8px;">${commentContent}</div>
+                    </div>`;
+                }));
+
+                const imageHTML = imageUrl ? `<img src="${imageUrl}" alt="Post image" class="post-image">` : '';
+                const escapedContent = content.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+
+                html += `<div class="post" data-post-id="${current.post_id.S}" data-post-time="${time}" data-post-poster="${poster}" 
+                    data-post-content="${escapedContent}" data-post-image="${imageUrl || ''}">
+                    <span class="time">${time}</span>
+                    <span class="poster">✍️ ${poster}</span>
+                    <div class="post-content">${content}</div>
+                    ${imageHTML}
+                    ${commentsHTML.splice(0,3).join('')}
+                </div>`;
+
+            } catch (e) {
+                html += `<div class="post">😅 This post could not be loaded.</div>`;
+            }
+        }
+        document.getElementById("feedContainer").innerHTML = html;
+    };
+
+    let feed = [];
+    let pendingFeed = null;
+
+    // Helper to get the latest post ID for comparison
+    function getLatestPostId(posts) {
+        if (!posts || posts.length === 0) return null;
+        return posts[0].post_id?.S || null;
+    }
+
+    async function fetchFeedData() {
+        const res = await fetch(`/api/groups/posts/all?group_id=${groupId}`);
+        const response = await res.json();
+        return response.data || [];
+    }
+
+    async function getFeed() {
+        feed = await fetchFeedData();
+        pendingFeed = null;
+        document.getElementById('newPostsBanner').classList.remove('show');
+        await constructFeedHTML(feed.slice(page * 10, (page + 1) * 10));
+        updatePaginationButtons();
+        setTimeout(() => checkForNewPosts(), 5000);
+    }
+
+    async function checkForNewPosts() {
+        try {
+            const newFeed = await fetchFeedData();
+            const currentLatest = getLatestPostId(feed);
+            const newLatest = getLatestPostId(newFeed);
+
+            if (newLatest && newLatest !== currentLatest) {
+                if (newFeed.length !== feed.length || newLatest !== currentLatest) {
+                    pendingFeed = newFeed;
+                    document.getElementById('newPostsBanner').classList.add('show');
+                }
+            }
+        } catch (e) {
+            console.error('Error checking for new posts:', e);
+        }
+        setTimeout(() => checkForNewPosts(), 5000);
+    }
+
+    // Global function called when banner is clicked
+    window.loadNewPosts = async function() {
+        if (pendingFeed) {
+            feed = pendingFeed;
+            pendingFeed = null;
+            page = 0;
+            document.getElementById('newPostsBanner').classList.remove('show');
+            await constructFeedHTML(feed.slice(page * 10, (page + 1) * 10));
+            updatePaginationButtons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    const loginResponse = await fetch('/api/users/current');
+    const loginJSON = await loginResponse.json();
+    const login = loginJSON.data;
+    if (!login) {
+        window.location.href = "/";
+    }
+
+    function updatePaginationButtons() {
+        console.log("hello");
+        document.getElementById("prevPage").disabled = page === 0;
+        document.getElementById("nextPage").disabled = (page + 1) * 10 >= feed.length;
+    }
+
+    document.getElementById("nextPage").onclick = async function() {
+        if ((page + 1) * 10 < feed.length) {
+            page++;
+            await constructFeedHTML(feed.slice(page * 10, (page + 1) * 10));
+            updatePaginationButtons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    document.getElementById("prevPage").onclick = async function() {
+        if (page !== 0) {
+            page--;
+            await constructFeedHTML(feed.slice(page * 10, (page + 1) * 10));
+            updatePaginationButtons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+    
+    // Modal functionality
+    const postModal = document.getElementById('postModal');
+    const modalClose = document.getElementById('modalClose');
+    const modalPostContent = document.getElementById('modalPostContent');
+    const modalComments = document.getElementById('modalComments');
+    const commentInput = document.getElementById('commentInput');
+    const submitComment = document.getElementById('submitComment');
+    let currentPostId = null;
+
+    function openModal(postId, time, poster, content, imageUrl) {
+        currentPostId = postId;
+
+        // Build post content HTML
+        let postHTML = `
+            <span class="time">${time}</span>
+            <span class="poster">${poster}</span>
+            <div class="post-content">${content.replace(/&quot;/g, '"').replace(/\\'/g, "'")}</div>
+        `;
+        if (imageUrl) {
+            postHTML += `<img src="${imageUrl}" alt="Post image" class="post-image">`;
+        }
+        modalPostContent.innerHTML = postHTML;
+
+        // Load comments
+        loadModalComments(postId);
+
+        // Show modal
+        postModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        commentInput.value = '';
+        commentInput.focus();
+    }
+
+    async function loadModalComments(postId) {
+        try {
+            const commentRes = await fetch(`/api/posts/comments/post/${postId}`);
+            const commentResponse = await commentRes.json();
+            const comments = commentResponse.data;
+
+            if (comments.length === 0) {
+                modalComments.innerHTML = '<div style="color: #666; font-size: 14px;">No comments yet. Be the first to comment!</div>';
+            } else {
+                const commentsHTML = await Promise.all(comments.map(async x => {
+                    const commentTime = formatter.format(new Date(x.clock.S));
+                    const commentPosterRes = await fetch(`/api/users/${x.creator_id.S}`);
+                    let commentPoster = "Deleted user";
+                    if (commentPosterRes.ok) {
+                        const commentPosterResponse = await commentPosterRes.json();
+                        commentPoster = commentPosterResponse.data.username.S;
+                    }
+                    const commentContent = x.content.S;
+
+                    return `<div class="comment">
+                        <span class="time">${commentTime}</span>
+                        <span class="poster">${commentPoster}</span>
+                        <div style="margin-top: 8px;">${commentContent}</div>
+                    </div>`;
+                }));
+
+                modalComments.innerHTML = commentsHTML.join('');
+            }
+
+            // Set submit handler - must be set regardless of whether there are existing comments
+            submitComment.onclick = async function() {
+                const content = commentInput.value.trim();
+                if (!content || !currentPostId) return;
+
+                submitComment.disabled = true;
+                submitComment.textContent = 'Posting...';
+
+                try {
+                    const res = await fetch("/api/groups/posts/comments", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ parentId: "", postId: postId, content: content, groupId: groupId })
+                    });
+
+                    if (res.ok) {
+                        commentInput.value = '';
+                        await loadModalComments(currentPostId);
+                        // Refresh the feed to show the new comment
+                        await constructFeedHTML(feed.slice(page * 10, (page + 1) * 10), login.user_id.S);
+                    } else {
+                        console.log(await res.json());
+                        alert('Failed to post comment');
+                    }
+                } catch (err) {
+                    console.error('Error posting comment:', err);
+                    alert('Error posting comment');
+                } finally {
+                    submitComment.disabled = false;
+                    submitComment.textContent = 'Post Comment';
+                }
+            };
+        } catch (e) {
+            console.error('Error loading comments:', e);
+            modalComments.innerHTML = '<div style="color: #666;">Failed to load comments</div>';
+        }
+    }
+
+    function closeModal() {
+        postModal.classList.remove('active');
+        document.body.style.overflow = '';
+        currentPostId = null;
+    }
+
+    modalClose.onclick = closeModal;
+
+    postModal.onclick = function(e) {
+        if (e.target === postModal) {
+            closeModal();
+        }
+    };
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && postModal.classList.contains('active')) {
+            closeModal();
+        }
+    });
+
+    // Handle Enter key in comment textarea (Ctrl+Enter to submit)
+    commentInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            submitComment.click();
+        }
+    });
+
+    // Delegate click events for posts
+    document.getElementById('feedContainer').addEventListener('click', function(e) {
+        const postElement = e.target.closest('.post[data-post-id]');
+        if (postElement) {
+            const postId = postElement.dataset.postId;
+            const time = postElement.dataset.postTime;
+            const poster = postElement.dataset.postPoster;
+            const content = postElement.dataset.postContent;
+            const imageUrl = postElement.dataset.postImage;
+            openModal(postId, time, poster, content, imageUrl);
+        }
+    });
+
+    const memberRes = await fetch(`/api/groups/members?group_id=${groupId}&user_id=${login.user_id.S}`);
+    if (!groupId) {
+        window.location.href = "/groups";
+    } else if (!memberRes.ok) {
+        const response = await fetch(`/api/groups/${groupId}`);
+        if (!response.ok) {
+            alert("No group exists with this ID 😕");
+            window.location.href = "/groups";
+        } else {
+            const { data } = await response.json();
+            document.getElementById("groupname").innerHTML = data.group_name.S;
+            document.getElementById("title").innerHTML = `PennBook - ${data.group_name.S}`;
+            document.getElementById("feedContainer").innerHTML = `
+                <div class="loading">
+                    <span style="font-size: 40px; display: block; margin-bottom: 15px;">🔒</span>
+                    Join this group to see posts!
+                </div>`;
+
+            const postButton = document.getElementById("postbutton");
+            postButton.innerHTML = data.isPrivate.BOOL ? "📩 Request to Join" : "➕ Join Group";
+            postButton.className = "action-btn primary";
+
+            const requestResponse = await fetch(`/api/groups/requests?group_id=${groupId}&user_id=${login.user_id.S}`);
+            if (requestResponse.ok) {
+                postButton.innerHTML = "⏳ Pending Acceptance";
+                postButton.className = "action-btn secondary";
+                postButton.onclick = function() {};
+            } else {
+                postButton.onclick = async function() {
+                    if (data.isPrivate.BOOL) {
+                        const reqRes = await fetch("/api/groups/requests", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ group_id: groupId })
+                        });
+                        if (reqRes.ok) {
+                            postButton.innerHTML = "⏳ Pending Acceptance";
+                            postButton.className = "action-btn secondary";
+                            postButton.onclick = function() {};
+                        } else {
+                            alert("There was an error requesting 😕");
+                        }
+                    } else {
+                        const joinRes = await fetch("/api/groups/members", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ group_id: groupId, user_id: login.user_id.S })
+                        });
+                        if (joinRes.ok) {
+                            location.reload();
+                        } else {
+                            alert("There was an error joining 😕");
+                        }
+                    }
+                };
+            }
+
+            document.getElementById("nextPage").remove();
+            document.getElementById("prevPage").remove();
+            document.getElementById("leavebutton").remove();
+            document.querySelector(".pagination").remove();
+        }
+    } else {
+        const response = await fetch(`/api/groups/${groupId}`);
+        if (!response.ok) {
+            alert("No group exists with this ID 😕");
+        } else {
+            const { data } = await response.json();
+            document.getElementById("groupname").innerHTML = data.group_name.S;
+            document.getElementById("title").innerHTML = `PennBook - ${data.group_name.S}`;
+            await getFeed(groupId);
+        }
+    }
+</script>
+</body>
+</html>

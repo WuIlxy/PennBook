@@ -1,0 +1,1071 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title id="title">PennBook - Home</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ffecd2 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .content-container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .page-header h1 {
+            color: #262626;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-header h1 .emoji {
+            font-size: 32px;
+        }
+
+        .new-post-btn {
+            width: 100%;
+            padding: 18px 30px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 4px 20px rgba(131, 58, 180, 0.3);
+            margin-bottom: 25px;
+        }
+
+        .new-post-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(131, 58, 180, 0.4);
+        }
+
+        .new-post-btn .btn-icon {
+            font-size: 22px;
+            transition: transform 0.3s ease;
+        }
+
+        .new-post-btn:hover .btn-icon {
+            transform: rotate(90deg);
+        }
+
+        .search-container {
+            position: relative;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-container input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #f0f0f0;
+            border-radius: 25px;
+            font-size: 15px;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: #833ab4;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(131, 58, 180, 0.1);
+        }
+
+        .search-container input::placeholder {
+            color: #aaa;
+        }
+
+        .search-container button {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 58, 180, 0.3);
+        }
+
+        #suggestions-container {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 100px;
+            background: white;
+            border: 2px solid #f0f0f0;
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            max-height: 280px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            margin-top: -5px;
+        }
+
+        .post {
+            padding: 25px 30px;
+            border: none;
+            border-radius: 20px;
+            background: white;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .post:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .friendship {
+            padding: 25px 30px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #262626;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .friendship:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .friendship .time {
+            color: #666;
+        }
+
+        .comment {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 15px;
+            background: #f8f9fa;
+            margin-top: 15px;
+            border-left: 4px solid #833ab4;
+        }
+
+        .poster {
+            color: #833ab4;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+
+        .time {
+            color: #8e8e8e;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .post-content {
+            margin: 15px 0;
+            color: #262626;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .post-image {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 15px;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .pagination {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            width: 100%;
+        }
+
+        .pagination button {
+            padding: 14px 35px;
+            background: white;
+            color: #833ab4;
+            border: 2px solid #833ab4;
+            border-radius: 25px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 100%);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 58, 180, 0.3);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            font-size: 18px;
+            color: #666;
+            width: 100%;
+        }
+
+        #feedContainer {
+            width: 100%;
+        }
+
+        .new-posts-banner {
+            display: none;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 8px 25px rgba(131, 58, 180, 0.4);
+            transition: all 0.3s ease;
+            animation: slideDown 0.3s ease;
+        }
+
+        .new-posts-banner:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(131, 58, 180, 0.5);
+        }
+
+        .new-posts-banner.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-spinner {
+            font-size: 40px;
+            animation: bounce-loading 1s ease-in-out infinite;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        @keyframes bounce-loading {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Post Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .post-modal {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #262626;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            padding: 5px;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: #262626;
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-post-content {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .modal-post-content .poster {
+            margin-left: 0;
+        }
+
+        .modal-post-content .post-content {
+            margin: 12px 0;
+        }
+
+        .modal-post-content .post-image {
+            max-height: 300px;
+        }
+
+        .modal-comments {
+            margin-bottom: 20px;
+        }
+
+        .modal-comments .comment {
+            margin-top: 12px;
+        }
+
+        .modal-comments .comment:first-child {
+            margin-top: 0;
+        }
+
+        .modal-comment-form {
+            padding: 20px 25px;
+            border-top: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .modal-comment-form textarea {
+            width: 100%;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            padding: 15px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 14px;
+            resize: none;
+            min-height: 80px;
+            transition: border-color 0.3s;
+        }
+
+        .modal-comment-form textarea:focus {
+            outline: none;
+            border-color: #833ab4;
+        }
+
+        .modal-comment-form button {
+            margin-top: 12px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .modal-comment-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 58, 180, 0.3);
+        }
+
+        .modal-comment-form button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<nav class="pennbook-sidebar">
+    <div class="sidebar-logo" onclick="window.location.href='/home'">
+        <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/home" class="nav-item active" data-tooltip="Home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Home</span>
+        </a>
+        <a href="/friends" class="nav-item" data-tooltip="Friends">
+            <span class="nav-icon">👯</span>
+            <span class="nav-text">Friends</span>
+        </a>
+        <a href="/news" class="nav-item" data-tooltip="News">
+            <span class="nav-icon">📰</span>
+            <span class="nav-text">News Feed</span>
+        </a>
+        <a href="/groups" class="nav-item" data-tooltip="Groups">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Groups</span>
+        </a>
+        <a href="/chats" class="nav-item" data-tooltip="Chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">Chats</span>
+        </a>
+        <a href="/account" class="nav-item" data-tooltip="Account">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout? 👋')">
+            <span class="nav-icon">🚪</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="content-container">
+        <div class="page-header">
+            <h1><span class="emoji">🏠</span> Home</h1>
+            <div class="search-container">
+                <input type="text" placeholder="🔍 Search for friends..." id="search" autocomplete="off">
+                <button id="searchbutton">Search</button>
+                <div id="suggestions-container"></div>
+            </div>
+        </div>
+
+        <button class="new-post-btn" id="actionbutton">
+            <span class="btn-icon">✨</span>
+            <span>Create New Post</span>
+        </button>
+
+        <div class="new-posts-banner" id="newPostsBanner" onclick="loadNewPosts()">
+            <span>🔔 New posts available! Click to refresh</span>
+        </div>
+
+        <div id="feedContainer">
+            <div class="loading">
+                <span class="loading-spinner">🔄</span>
+                Loading your feed...
+            </div>
+        </div>
+
+        <div class="pagination">
+            <button id="prevPage">← Previous</button>
+            <button id="nextPage">Next →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Post Comment Modal -->
+<div class="modal-overlay" id="postModal">
+    <div class="post-modal">
+        <div class="modal-header">
+            <h3>Post</h3>
+            <button class="modal-close" id="modalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-post-content" id="modalPostContent">
+                <!-- Post content will be injected here -->
+            </div>
+            <div class="modal-comments" id="modalComments">
+                <!-- Comments will be injected here -->
+            </div>
+        </div>
+        <div class="modal-comment-form">
+            <textarea id="commentInput" placeholder="Write a comment..."></textarea>
+            <button id="submitComment">Post Comment</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    const textInput = document.getElementById("search");
+    const searchButton = document.getElementById("searchbutton");
+    const suggestionsContainer = document.getElementById("suggestions-container");
+
+    function renderSuggestions(users) {
+        suggestionsContainer.innerHTML = "";
+
+        if (users.length === 0) {
+            suggestionsContainer.style.display = "none";
+            return;
+        }
+
+        users.forEach(user => {
+            const username = user.username.S;
+            if (!username) {
+                return;
+            }
+            const item = document.createElement("div");
+            item.innerHTML = `<span style="margin-right: 10px;">👤</span>${username}`;
+            item.style.padding = "14px 20px";
+            item.style.cursor = "pointer";
+            item.style.borderBottom = "1px solid #f0f0f0";
+            item.style.transition = "all 0.2s ease";
+            item.style.fontFamily = "'Nunito', sans-serif";
+            item.style.fontWeight = "600";
+
+            item.addEventListener("mouseover", () => {
+                item.style.backgroundColor = "#f8f0ff";
+            });
+            item.addEventListener("mouseout", () => {
+                item.style.backgroundColor = "";
+            });
+
+            item.addEventListener("click", () => {
+                suggestionsContainer.innerHTML = "";
+                textInput.value = username;
+                suggestionsContainer.style.display = "none";
+            });
+
+            suggestionsContainer.appendChild(item);
+        });
+
+        suggestionsContainer.style.display = "block";
+    }
+
+    let debounceTimer;
+
+    textInput.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+
+        const query = textInput.value.trim();
+
+        if (query.length === 0) {
+            suggestionsContainer.innerHTML = "";
+            suggestionsContainer.style.display = "none";
+            return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+            try {
+                const response = await fetch(`/api/users/search?prefix=${query}`);
+                if (!response.ok) {
+                    suggestionsContainer.innerHTML = "";
+                    suggestionsContainer.style.display = "none";
+                    return;
+                }
+                const result = await response.json();
+                renderSuggestions(result.data.slice(0, 5));
+            } catch (err) {
+                suggestionsContainer.innerHTML = "";
+                suggestionsContainer.style.display = "none";
+            }
+        }, 250);
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!textInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+            suggestionsContainer.style.display = "none";
+        }
+    });
+
+    searchButton.onclick = async function() {
+        const username = textInput.value.trim();
+        if (!username) return;
+
+        const response = await fetch(`/api/users/username/${username}`);
+        if (response.ok) {
+            const { data } = await response.json();
+            window.location.href = `/user?user_id=${data.user_id.S}`;
+        } else {
+            alert("User does not exist 😕");
+        }
+    };
+
+    textInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            suggestionsContainer.style.display = "none";
+            searchButton.click();
+        }
+    });
+</script>
+
+<script type="module">
+    let page = 0;
+
+    const formatter = new Intl.DateTimeFormat('en-US', {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    });
+
+    // User cache to avoid repeated API calls
+    const userCache = {};
+    async function getUsername(userId) {
+        if (userCache[userId]) return userCache[userId];
+        try {
+            const res = await fetch(`/api/users/${userId}`);
+            if (res.ok) {
+                const data = await res.json();
+                userCache[userId] = data.data.username.S;
+                return userCache[userId];
+            }
+        } catch (e) {}
+        return "Deleted user";
+    }
+
+    const constructFeedHTML = async function(feed, user_id) {
+        let html = "";
+
+        if (feed.length === 0) {
+            html = '<div class="post" style="text-align: center;"><span style="font-size: 40px;">🌟</span><br><br>No posts to display yet!<br>Follow some friends to see their updates!</div>';
+            document.getElementById("feedContainer").innerHTML = html;
+            return;
+        }
+
+        // Collect all user IDs and post IDs needed
+        const userIdsNeeded = new Set();
+        const postIds = [];
+        for (const item of feed) {
+            if (item.friend_id) {
+                userIdsNeeded.add(item.friend_id.S);
+            } else if (item.creator_id) {
+                userIdsNeeded.add(item.creator_id.S);
+                postIds.push(item.post_id.S);
+            }
+        }
+
+        // Batch fetch all users and comments in parallel
+        const userFetches = [...userIdsNeeded].filter(id => !userCache[id]).map(id => getUsername(id));
+        const commentFetches = postIds.map(postId =>
+            fetch(`/api/posts/comments/post/${postId}`).then(r => r.json()).catch(() => ({ data: [] }))
+        );
+
+        await Promise.all(userFetches);
+        const commentsResults = await Promise.all(commentFetches);
+        const commentsMap = {};
+        postIds.forEach((postId, i) => {
+            commentsMap[postId] = commentsResults[i].data || [];
+        });
+
+        // Collect comment poster IDs and fetch them
+        const commentUserIds = new Set();
+        for (const comments of Object.values(commentsMap)) {
+            for (const c of comments) {
+                if (c.creator_id?.S && !userCache[c.creator_id.S]) {
+                    commentUserIds.add(c.creator_id.S);
+                }
+            }
+        }
+        await Promise.all([...commentUserIds].map(id => getUsername(id)));
+
+        // Build HTML using cached data
+        for (let i = 0; i < feed.length; i++) {
+            try {
+                const current = feed[i];
+                if (current.friend_id) {
+                    const friend = userCache[current.friend_id.S] || "Unknown";
+                    const content = `🎉 You are now friends with <strong>${friend}</strong>!`;
+                    const time = formatter.format(new Date(current.clock.S));
+                    html += `<div class="friendship">
+                            <span class="time">${time}</span><br>
+                            <div class="post-content">${content}</div>
+                        </div>`;
+                } else {
+                    const content = current.content.S;
+                    const imageUrl = current.image_url && current.image_url.S ? current.image_url.S : null;
+                    const time = formatter.format(new Date(current.clock.S));
+                    const poster = userCache[current.creator_id.S] || "Deleted user";
+                    const comments = commentsMap[current.post_id.S] || [];
+                    const isStatusUpdate = current.status_update && current.status_update.BOOL;
+                    const displayComments = isStatusUpdate ? comments.slice(0, 3) : comments;
+
+                    const commentsHTML = displayComments.map(x => {
+                        const commentTime = formatter.format(new Date(x.clock.S));
+                        const commentPoster = userCache[x.creator_id.S] || "Deleted user";
+                        return `<div class="comment">
+                                <span class="time">${commentTime}</span>
+                                <span class="poster">${commentPoster}</span><br>
+                                <div style="margin-top: 8px;">${x.content.S}</div>
+                            </div>`;
+                    });
+
+                    const imageHTML = imageUrl ? `<img src="${imageUrl}" alt="Post image" class="post-image">` : '';
+                    const escapedContent = content.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+
+                    html += `<div class="post" data-post-id="${current.post_id.S}" data-post-time="${time}" data-post-poster="${poster}" data-post-content="${escapedContent}" data-post-image="${imageUrl || ''}">
+                            <span class="time">${time}</span> <span class="poster">${poster}</span><br>
+                            <div class="post-content">${content}</div>
+                            ${imageHTML}
+                            ${commentsHTML.join('')}
+                        </div>`;
+                }
+            } catch (e) {
+                console.error('Error loading post:', e);
+                html += `<div class="post">😅 This post could not be loaded.</div>`;
+            }
+        }
+        document.getElementById("feedContainer").innerHTML = html;
+    };
+
+    let fullFeed = [];
+    let pendingFeed = null;
+    let currentUserId = null;
+
+    // Helper to get the latest post/event ID for comparison
+    function getLatestItemId(feed) {
+        if (!feed || feed.length === 0) return null;
+        const item = feed[0]; // Feed is sorted newest first
+        return item.post_id?.S || item.friend_id?.S || null;
+    }
+
+    async function fetchFeedData(user_id) {
+        const res = await fetch(`/api/posts/wall/` + user_id);
+        const response = await res.json();
+        const posts = response.data;
+        const res2 = await fetch(`/api/users/friends/` + user_id);
+        const resjson2 = await res2.json();
+        const friends = resjson2.data;
+
+        let mergedFeed = [];
+        let i = 0;
+        let postI = 0;
+        let friendI = 0;
+        while (i < posts.length + friends.length) {
+            if (friendI >= friends.length || (postI < posts.length && Date.parse(posts[postI].clock.S) < Date.parse(friends[friendI].clock.S))) {
+                mergedFeed.push(posts[postI]);
+                postI++;
+            } else {
+                mergedFeed.push(friends[friendI]);
+                friendI++;
+            }
+            i++;
+        }
+        mergedFeed.reverse();
+        return mergedFeed;
+    }
+
+    async function getFeed(user_id) {
+        currentUserId = user_id;
+        fullFeed = await fetchFeedData(user_id);
+        pendingFeed = null;
+        document.getElementById('newPostsBanner').classList.remove('show');
+        await constructFeedHTML(fullFeed.slice(page * 10, (page + 1) * 10), user_id);
+        updatePaginationButtons();
+        setTimeout(() => checkForNewPosts(user_id), 5000);
+    }
+
+    async function checkForNewPosts(user_id) {
+        try {
+            const newFeed = await fetchFeedData(user_id);
+            const currentLatest = getLatestItemId(fullFeed);
+            const newLatest = getLatestItemId(newFeed);
+
+            // Check if there are new posts by comparing the latest item
+            if (newLatest && newLatest !== currentLatest) {
+                // Also check if feed length changed or if content is different
+                if (newFeed.length !== fullFeed.length || newLatest !== currentLatest) {
+                    pendingFeed = newFeed;
+                    document.getElementById('newPostsBanner').classList.add('show');
+                }
+            }
+        } catch (e) {
+            console.error('Error checking for new posts:', e);
+        }
+        setTimeout(() => checkForNewPosts(user_id), 5000);
+    }
+
+    // Global function called when banner is clicked
+    window.loadNewPosts = async function() {
+        if (pendingFeed) {
+            fullFeed = pendingFeed;
+            pendingFeed = null;
+            page = 0; // Reset to first page
+            document.getElementById('newPostsBanner').classList.remove('show');
+            await constructFeedHTML(fullFeed.slice(page * 10, (page + 1) * 10), currentUserId);
+            updatePaginationButtons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    function updatePaginationButtons() {
+        document.getElementById("prevPage").disabled = page === 0;
+        document.getElementById("nextPage").disabled = (page + 1) * 10 >= fullFeed.length;
+    }
+
+    const loginResponse = await fetch('/api/users/current');
+    const loginJSON = await loginResponse.json();
+    const login = loginJSON.data;
+    if (!login) {
+        window.location.href = "/";
+    }
+
+    document.getElementById("nextPage").onclick = async function() {
+        if ((page + 1) * 10 < fullFeed.length) {
+            page++;
+            await constructFeedHTML(fullFeed.slice(page * 10, (page + 1) * 10), login.user_id.S);
+            updatePaginationButtons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    document.getElementById("prevPage").onclick = async function() {
+        if (page !== 0) {
+            page--;
+            await constructFeedHTML(fullFeed.slice(page * 10, (page + 1) * 10), login.user_id.S);
+            updatePaginationButtons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    document.getElementById("actionbutton").onclick = function() {
+        window.location.href = `/createpost?user_id=${login.user_id.S}`;
+    };
+
+    // Modal functionality
+    const postModal = document.getElementById('postModal');
+    const modalClose = document.getElementById('modalClose');
+    const modalPostContent = document.getElementById('modalPostContent');
+    const modalComments = document.getElementById('modalComments');
+    const commentInput = document.getElementById('commentInput');
+    const submitComment = document.getElementById('submitComment');
+    let currentPostId = null;
+
+    function openModal(postId, time, poster, content, imageUrl) {
+        currentPostId = postId;
+
+        // Build post content HTML
+        let postHTML = `
+            <span class="time">${time}</span>
+            <span class="poster">${poster}</span>
+            <div class="post-content">${content.replace(/&quot;/g, '"').replace(/\\'/g, "'")}</div>
+        `;
+        if (imageUrl) {
+            postHTML += `<img src="${imageUrl}" alt="Post image" class="post-image">`;
+        }
+        modalPostContent.innerHTML = postHTML;
+
+        // Load comments
+        loadModalComments(postId);
+
+        // Show modal
+        postModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        commentInput.value = '';
+        commentInput.focus();
+    }
+
+    async function loadModalComments(postId) {
+        try {
+            const commentRes = await fetch(`/api/posts/comments/post/${postId}`);
+            const commentResponse = await commentRes.json();
+            const comments = commentResponse.data;
+
+            if (comments.length === 0) {
+                modalComments.innerHTML = '<div style="color: #666; font-size: 14px;">No comments yet. Be the first to comment!</div>';
+                return;
+            }
+
+            const commentsHTML = await Promise.all(comments.map(async x => {
+                const commentTime = formatter.format(new Date(x.clock.S));
+                const commentPosterRes = await fetch(`/api/users/${x.creator_id.S}`);
+                let commentPoster = "Deleted user";
+                if (commentPosterRes.ok) {
+                    const commentPosterResponse = await commentPosterRes.json();
+                    commentPoster = commentPosterResponse.data.username.S;
+                }
+                const commentContent = x.content.S;
+
+                return `<div class="comment">
+                    <span class="time">${commentTime}</span>
+                    <span class="poster">${commentPoster}</span>
+                    <div style="margin-top: 8px;">${commentContent}</div>
+                </div>`;
+            }));
+
+            modalComments.innerHTML = commentsHTML.join('');
+        } catch (e) {
+            console.error('Error loading comments:', e);
+            modalComments.innerHTML = '<div style="color: #666;">Failed to load comments</div>';
+        }
+    }
+
+    function closeModal() {
+        postModal.classList.remove('active');
+        document.body.style.overflow = '';
+        currentPostId = null;
+    }
+
+    modalClose.onclick = closeModal;
+
+    postModal.onclick = function(e) {
+        if (e.target === postModal) {
+            closeModal();
+        }
+    };
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && postModal.classList.contains('active')) {
+            closeModal();
+        }
+    });
+
+    submitComment.onclick = async function() {
+        const content = commentInput.value.trim();
+        if (!content || !currentPostId) return;
+
+        submitComment.disabled = true;
+        submitComment.textContent = 'Posting...';
+
+        try {
+            const res = await fetch("/api/posts/comments", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ parentId: "", postId: currentPostId, content: content })
+            });
+
+            if (res.ok) {
+                commentInput.value = '';
+                await loadModalComments(currentPostId);
+                // Refresh the feed to show the new comment
+                await constructFeedHTML(fullFeed.slice(page * 10, (page + 1) * 10), login.user_id.S);
+            } else {
+                alert('Failed to post comment');
+            }
+        } catch (err) {
+            console.error('Error posting comment:', err);
+            alert('Error posting comment');
+        } finally {
+            submitComment.disabled = false;
+            submitComment.textContent = 'Post Comment';
+        }
+    };
+
+    // Handle Enter key in comment textarea (Ctrl+Enter to submit)
+    commentInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            submitComment.click();
+        }
+    });
+
+    // Delegate click events for posts
+    document.getElementById('feedContainer').addEventListener('click', function(e) {
+        const postElement = e.target.closest('.post[data-post-id]');
+        if (postElement) {
+            const postId = postElement.dataset.postId;
+            const time = postElement.dataset.postTime;
+            const poster = postElement.dataset.postPoster;
+            const content = postElement.dataset.postContent;
+            const imageUrl = postElement.dataset.postImage;
+            openModal(postId, time, poster, content, imageUrl);
+        }
+    });
+
+    await getFeed(login.user_id.S);
+</script>
+</body>
+</html>

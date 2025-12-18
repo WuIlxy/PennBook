@@ -1,0 +1,849 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennBook - Settings</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .content-container {
+            width: 100%;
+            max-width: 750px;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .page-header h1 {
+            color: #262626;
+            font-size: 28px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .account-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .account-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .account-card h4 {
+            color: #262626;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #f0e6ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .info-table tr {
+            transition: background 0.2s ease;
+        }
+
+        .info-table th {
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-table th:last-child {
+            color: #262626;
+            font-weight: 700;
+        }
+
+        .info-table tr:hover {
+            background: #f8f0ff;
+            border-radius: 10px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            margin-bottom: 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #833ab4;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(131, 58, 180, 0.1);
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 14px 24px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            color: white;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 5px;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 58, 180, 0.3);
+        }
+
+        .privacy-button {
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .privacy-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(86, 171, 47, 0.3);
+        }
+
+        .privacy-button.private {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .privacy-button.private:hover {
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.3);
+        }
+
+        .privacy-status {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            color: #666;
+            font-size: 14px;
+            border-left: 4px solid #833ab4;
+        }
+
+        .profile-picture-preview {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #profilePicturePreview {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 50%;
+            border: 4px solid #833ab4;
+            box-shadow: 0 8px 25px rgba(131, 58, 180, 0.3);
+        }
+
+        .interests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .interests-grid label {
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            border: 2px solid transparent;
+        }
+
+        .interests-grid label:hover {
+            background: #f8f0ff;
+            border-color: #833ab4;
+            transform: translateY(-2px);
+        }
+
+        .interests-grid input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .interests-grid input[type="checkbox"]:checked + span {
+            color: #833ab4;
+        }
+
+        .delete-button {
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .delete-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(238, 90, 90, 0.4);
+        }
+
+        #uploadStatus {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Nunito', sans-serif;
+            background: #fafafa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-wrapper input[type="file"]:hover {
+            border-color: #833ab4;
+            background: white;
+        }
+
+        .file-input-wrapper input[type="file"]:focus {
+            outline: none;
+            border-color: #833ab4;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(131, 58, 180, 0.1);
+        }
+
+        .file-input-wrapper input[type="file"]::file-selector-button {
+            padding: 10px 20px;
+            margin-right: 15px;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-wrapper input[type="file"]::file-selector-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(131, 58, 180, 0.3);
+        }
+
+    </style>
+</head>
+
+<body>
+<!-- Sidebar -->
+<nav class="pennbook-sidebar">
+    <div class="sidebar-logo" onclick="window.location.href='/home'">
+        <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/home" class="nav-item" data-tooltip="Home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Home</span>
+        </a>
+        <a href="/friends" class="nav-item" data-tooltip="Friends">
+            <span class="nav-icon">👯</span>
+            <span class="nav-text">Friends</span>
+        </a>
+        <a href="/news" class="nav-item" data-tooltip="News">
+            <span class="nav-icon">📰</span>
+            <span class="nav-text">News Feed</span>
+        </a>
+        <a href="/groups" class="nav-item" data-tooltip="Groups">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Groups</span>
+        </a>
+        <a href="/chats" class="nav-item" data-tooltip="Chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">Chats</span>
+        </a>
+        <a href="/account" class="nav-item active" data-tooltip="Account">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout? 👋')">
+            <span class="nav-icon">🚪</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="content-container">
+        <div class="page-header">
+            <h1><span>⚙️</span> Account Settings</h1>
+        </div>
+
+        <div class="account-card">
+            <h4><span>👤</span> Account Information</h4>
+        <table class="info-table">
+            <tr>
+                <th>Username</th>
+                <th id="username"></th>
+            </tr>
+            <tr>
+                <th>First name</th>
+                <th id="firstName"></th>
+            </tr>
+            <tr>
+                <th>Last name</th>
+                <th id="lastName"></th>
+            </tr>
+            <tr>
+                <th>Affiliation</th>
+                <th id="affiliation"></th>
+            </tr>
+            <tr>
+                <th>Email</th>
+                <th id="email"></th>
+            </tr>
+            <tr>
+                <th>Birthday</th>
+                <th id="birthday"></th>
+            </tr>
+        </table>
+    </div>
+
+    <div class="account-card">
+        <h4><span>📷</span> Profile Picture</h4>
+        <div class="profile-picture-preview">
+            <img id="profilePicturePreview" src="" alt="No profile picture set" style="display: none;">
+        </div>
+        <form id="profilePictureForm" enctype="multipart/form-data">
+            <div class="file-input-wrapper">
+                <input type="file" name="profilePicture" id="profilePictureInput" accept="image/*">
+            </div>
+            <button type="submit" class="submit-button">Upload Profile Picture</button>
+        </form>
+        <div id="uploadStatus"></div>
+    </div>
+
+    <div class="account-card">
+        <h4><span>🔒</span> Privacy Settings</h4>
+        <p style="color: #666; margin-bottom: 15px; font-weight: 600;">Account Privacy</p>
+        <button id="privacyButton" class="privacy-button">Make Account Private</button>
+        <p id="privacyStatus" class="privacy-status"></p>
+    </div>
+
+    <div class="account-card">
+        <h4><span>🏢</span> Update Affiliation</h4>
+        <form id="affiliationform">
+            <input type="text" name="affiliation" class="form-control" placeholder="New affiliation">
+            <button type="submit" class="submit-button">Update Affiliation</button>
+        </form>
+    </div>
+
+    <div class="account-card">
+        <h4><span>📧</span> Update Email</h4>
+        <form id="emailform">
+            <input type="email" name="email" class="form-control" placeholder="New email">
+            <button type="submit" class="submit-button">Update Email</button>
+        </form>
+    </div>
+
+    <div class="account-card">
+        <h4><span>🔑</span> Update Password</h4>
+        <form id="passwordform">
+            <input type="password" name="password" class="form-control" placeholder="New password">
+            <button type="submit" class="submit-button">Update Password</button>
+        </form>
+    </div>
+
+    <div class="account-card">
+        <h4><span>💡</span> Your Interests</h4>
+        <div id="interestsContainer" class="interests-grid">
+            <label><input type="checkbox" value="ARTS"><span>Arts</span></label>
+            <label><input type="checkbox" value="ARTS & CULTURE"><span>Arts & Culture</span></label>
+            <label><input type="checkbox" value="BLACK VOICES"><span>Black Voices</span></label>
+            <label><input type="checkbox" value="BUSINESS"><span>Business</span></label>
+            <label><input type="checkbox" value="COLLEGE"><span>College</span></label>
+            <label><input type="checkbox" value="COMEDY"><span>Comedy</span></label>
+            <label><input type="checkbox" value="CRIME"><span>Crime</span></label>
+            <label><input type="checkbox" value="CULTURE & ARTS"><span>Culture & Arts</span></label>
+            <label><input type="checkbox" value="DIVORCE"><span>Divorce</span></label>
+            <label><input type="checkbox" value="EDUCATION"><span>Education</span></label>
+            <label><input type="checkbox" value="ENTERTAINMENT"><span>Entertainment</span></label>
+            <label><input type="checkbox" value="ENVIRONMENT"><span>Environment</span></label>
+            <label><input type="checkbox" value="FIFTY"><span>Fifty</span></label>
+            <label><input type="checkbox" value="FOOD & DRINK"><span>Food & Drink</span></label>
+            <label><input type="checkbox" value="GOOD NEWS"><span>Good News</span></label>
+            <label><input type="checkbox" value="GREEN"><span>Green</span></label>
+            <label><input type="checkbox" value="HEALTHY LIVING"><span>Healthy Living</span></label>
+            <label><input type="checkbox" value="HOME & LIVING"><span>Home & Living</span></label>
+            <label><input type="checkbox" value="IMPACT"><span>Impact</span></label>
+            <label><input type="checkbox" value="LATINO VOICES"><span>Latino Voices</span></label>
+            <label><input type="checkbox" value="MEDIA"><span>Media</span></label>
+            <label><input type="checkbox" value="MONEY"><span>Money</span></label>
+            <label><input type="checkbox" value="PARENTING"><span>Parenting</span></label>
+            <label><input type="checkbox" value="PARENTS"><span>Parents</span></label>
+            <label><input type="checkbox" value="POLITICS"><span>Politics</span></label>
+            <label><input type="checkbox" value="QUEER VOICES"><span>Queer Voices</span></label>
+            <label><input type="checkbox" value="RELIGION"><span>Religion</span></label>
+            <label><input type="checkbox" value="SCIENCE"><span>Science</span></label>
+            <label><input type="checkbox" value="SPORTS"><span>Sports</span></label>
+            <label><input type="checkbox" value="STYLE"><span>Style</span></label>
+            <label><input type="checkbox" value="STYLE & BEAUTY"><span>Style & Beauty</span></label>
+            <label><input type="checkbox" value="TASTE"><span>Taste</span></label>
+            <label><input type="checkbox" value="TECH"><span>Tech</span></label>
+            <label><input type="checkbox" value="THE WORLDPOST"><span>The Worldpost</span></label>
+            <label><input type="checkbox" value="TRAVEL"><span>Travel</span></label>
+            <label><input type="checkbox" value="WEDDINGS"><span>Weddings</span></label>
+            <label><input type="checkbox" value="WEIRD NEWS"><span>Weird News</span></label>
+            <label><input type="checkbox" value="WELLNESS"><span>Wellness</span></label>
+            <label><input type="checkbox" value="WOMEN"><span>Women</span></label>
+            <label><input type="checkbox" value="WORLDPOST"><span>Worldpost</span></label>
+        </div>
+        <button id="submitInterests" class="submit-button" style="margin-top: 20px;">Save Interests</button>
+    </div>
+
+        <div class="account-card">
+            <h4><span>⚠️</span> Danger Zone</h4>
+            <button type="submit" class="delete-button" id="delete">Delete Account</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    const loginResponse = await fetch('/api/users/current');
+    if (!loginResponse.ok) {
+        window.location.href = "/";
+    }
+    const loginJSON = await loginResponse.json();
+    const login = loginJSON.data;
+
+    document.getElementById("username").innerHTML = login.username.S;
+    document.getElementById("firstName").innerHTML = login.first_name.S;
+    document.getElementById("lastName").innerHTML = login.last_name.S;
+    document.getElementById("affiliation").innerHTML = login.affiliation.S;
+    document.getElementById("email").innerHTML = login.email.S;
+    document.getElementById("birthday").innerHTML = login.birthday.S;
+
+    // Affiliation form
+    document.getElementById("affiliationform").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const form = e.target;
+        const data = new FormData(form);
+        const affiliation = data.get("affiliation").trim();
+
+        if (!affiliation) {
+            alert("Please enter an affiliation 🏢");
+            return;
+        }
+
+        try {
+            const res = await fetch("/api/users/affiliation", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ affiliation })
+            });
+            if (!res.ok) {
+                console.error("Error:", await res.text());
+                return;
+            }
+            const response = await fetch("/api/posts", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    wallUserId: login.user_id.S,
+                    statusUpdate: true,
+                    content: `I am now affiliated with ${affiliation}.`
+                })
+            });
+            const resJSON = await response.json();
+            const postId = resJSON.postId;
+            await fetch("/api/posts/wall/friends", { // add to all friends' walls
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ postId })
+            });
+            document.getElementById("affiliation").innerHTML = affiliation;
+            alert("Affiliation updated! 🎉");
+        } catch (err) {
+            console.error("Fetch error:", err);
+        }
+    });
+
+    // Email form
+    document.getElementById("emailform").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const form = e.target;
+        const data = new FormData(form);
+        const email = data.get("email");
+
+        if (!/.+@.+?\..+/.test(email)) {
+            alert("Please enter a valid email 📧");
+            return;
+        }
+
+        try {
+            const res = await fetch("/api/users/email", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            });
+            if (!res.ok) {
+                console.error("Error:", await res.text());
+                return;
+            }
+            document.getElementById("email").innerHTML = email;
+            alert("Email updated! 📧");
+        } catch (err) {
+            console.error("Fetch error:", err);
+        }
+    });
+
+    // Password form
+    document.getElementById("passwordform").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const form = e.target;
+        const data = new FormData(form);
+        const password = data.get("password");
+
+        try {
+            const res = await fetch("/api/users/password", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password })
+            });
+            if (!res.ok) {
+                console.error("Error:", await res.text());
+                return;
+            }
+            alert("Password updated! 🔑");
+        } catch (err) {
+            console.error("Fetch error:", err);
+        }
+    });
+
+    // Privacy Toggle Logic
+    const privacyButton = document.getElementById("privacyButton");
+    const privacyStatus = document.getElementById("privacyStatus");
+
+    function updatePrivacyUI(isPrivate) {
+        if (isPrivate) {
+            privacyButton.innerHTML = "🔓 Make Account Public";
+            privacyButton.classList.add("private");
+            privacyStatus.innerHTML = "🔒 Your account is private. Users must request to friend you.";
+        } else {
+            privacyButton.innerHTML = "🔒 Make Account Private";
+            privacyButton.classList.remove("private");
+            privacyStatus.innerHTML = "🌍 Your account is public. Anyone can friend you without your approval.";
+        }
+    }
+
+    const currentIsPrivate = login.isPrivate && login.isPrivate.BOOL;
+    updatePrivacyUI(currentIsPrivate);
+
+    // Profile Picture Upload Logic
+    const profilePictureForm = document.getElementById("profilePictureForm");
+    const profilePicturePreview = document.getElementById("profilePicturePreview");
+    const uploadStatus = document.getElementById("uploadStatus");
+
+    if (login.profile_picture && login.profile_picture.S) {
+        profilePicturePreview.src = login.profile_picture.S;
+        profilePicturePreview.style.display = "block";
+    }
+
+    profilePictureForm.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const formData = new FormData(profilePictureForm);
+        const fileInput = document.getElementById("profilePictureInput");
+
+        if (!fileInput.files || fileInput.files.length === 0) {
+            uploadStatus.innerHTML = "Please select an image file 📷";
+            uploadStatus.style.color = "#f56565";
+            uploadStatus.style.background = "#fff5f5";
+            return;
+        }
+
+        try {
+            uploadStatus.innerHTML = "Uploading... ⏳";
+            uploadStatus.style.color = "#666";
+            uploadStatus.style.background = "#f8f9fa";
+
+            const response = await fetch('/api/users/profile-picture', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                
+                const postId = data.postId;
+                await fetch("/api/posts/wall/friends", { // add to all friends' walls
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ postId })
+                });
+                
+                profilePicturePreview.src = data.profile_picture;
+                profilePicturePreview.style.display = "block";
+                uploadStatus.innerHTML = "Profile picture uploaded! 🎉";
+                uploadStatus.style.color = "#48bb78";
+                uploadStatus.style.background = "#f0fff4";
+                fileInput.value = '';
+            } else {
+                const error = await response.json();
+                uploadStatus.innerHTML = "Error: " + error.error + " 😕";
+                uploadStatus.style.color = "#f56565";
+                uploadStatus.style.background = "#fff5f5";
+            }
+        } catch (err) {
+            console.error('Upload error:', err);
+            uploadStatus.innerHTML = "Error uploading profile picture 😕";
+            uploadStatus.style.color = "#f56565";
+            uploadStatus.style.background = "#fff5f5";
+        }
+    });
+
+    privacyButton.onclick = async function() {
+        const newPrivacy = !(login.isPrivate && login.isPrivate.BOOL);
+
+        try {
+            const response = await fetch('/api/users/privacy', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ isPrivate: newPrivacy })
+            });
+
+            if (response.ok) {
+                login.isPrivate = { BOOL: newPrivacy };
+                updatePrivacyUI(newPrivacy);
+                alert(`Account is now ${newPrivacy ? 'private 🔒' : 'public 🌍'}`);
+            } else {
+                alert('Failed to update privacy settings 😕');
+            }
+        } catch (err) {
+            console.error('Privacy update error:', err);
+            alert('Error updating privacy settings 😕');
+        }
+    };
+
+    // Interests logic
+    const container = document.getElementById("interestsContainer");
+    const submitInterests = document.getElementById("submitInterests");
+    let interests = [];
+    let toAdd = [];
+    let toDelete = [];
+
+    // Load user's current interests and update checkbox states
+    const response = await fetch('/api/news/interests');
+    if (response.ok) {
+        const data = await response.json();
+        interests = data.interests || [];
+    }
+
+    const checkboxes = container.querySelectorAll("input[type=checkbox]");
+    for (const cb of checkboxes) {
+        cb.checked = interests.includes(cb.value);
+    }
+
+    container.addEventListener("change", (e) => {
+        if (e.target.type !== "checkbox") {
+            return;
+        }
+        const value = e.target.value;
+        const selected = e.target.checked;
+        const originallyHad = interests.includes(value);
+
+        if (selected && !originallyHad) {
+            if (!toAdd.includes(value)) toAdd.push(value);
+            toDelete = toDelete.filter(x => x !== value);
+        }
+        if (!selected && originallyHad) {
+            if (!toDelete.includes(value)) toDelete.push(value);
+            toAdd = toAdd.filter(x => x !== value);
+        }
+    });
+
+    submitInterests.onclick = async function () {
+        for (const interest of toAdd) {
+            const response = await fetch("/api/posts", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    wallUserId: login.user_id.S,
+                    statusUpdate: true,
+                    content: `I am now interested in ${interest}.`
+                })
+            });
+            const resJSON = await response.json();
+            const postId = resJSON.postId;
+            await fetch("/api/posts/wall/friends", { // add to all friends' walls
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ postId })
+            });
+            
+            const res2 = await fetch("/api/news/interests", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ newsType: interest })
+            });
+            
+            console.log(await res2.json());
+        }
+        for (const interest of toDelete) {
+            await fetch("/api/news/interests/" + encodeURIComponent(interest), {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" }
+            });
+        }
+        if (toAdd.length > 0 || toDelete.length > 0) {
+            alert("Interests updated! 💡");
+            // Update local state
+            interests = interests.filter(i => !toDelete.includes(i));
+            interests.push(...toAdd);
+            toAdd = [];
+            toDelete = [];
+        }
+    };
+</script>
+
+<script type="module">
+    const loginResponse = await fetch('/api/users/current');
+    if (!loginResponse.ok) {
+        window.location.href = "/";
+    }
+    const loginJSON = await loginResponse.json();
+    const login = loginJSON.data;
+    
+    const deleteAccount = async function() {
+        if (!confirm("Are you sure you want to delete your account? This cannot be undone! 😢")) {
+            return;
+        }
+        try {
+            const response = await fetch(`/api/users/friends/${login.user_id.S}`);
+            const { data } = await response.json();
+            for (let i = 0; i < data.length; i++) {
+                // delete friendships
+                const friend = data[i];
+                const res1 = await fetch(`/api/users/friends`, {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ friend1: login.user_id.S, friend2: friend.friend_id.S })
+                });
+                if (!res1) {
+                    alert("Could not delete account 😕");
+                    return;
+                }
+                const res2 = await fetch(`/api/users/friends`, {
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ friend2: login.user_id.S, friend1: friend.friend_id.S })
+                });
+                if (!res2) {
+                    alert("Could not delete account 😕")
+                    return;
+                }
+            }
+        } catch (e) {
+            console.log(e);
+            alert("Could not delete account 😕");
+            return;
+        }
+        const response = await fetch("/api/users", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" }
+        });
+        if (response.ok) {
+            window.location.href = "/";
+        } else {
+            alert("Could not delete account 😕");
+        }
+    };
+    
+    document.getElementById("delete").onclick = deleteAccount;
+</script>
+</body>
+</html>

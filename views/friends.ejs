@@ -1,0 +1,518 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennBook - Friends</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .content-container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+        }
+
+        .page-header h1 {
+            color: #262626;
+            font-size: 28px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Friend Visualizer Container */
+        #container {
+            width: 100%;
+            height: 500px;
+            margin: 0 0 30px 0;
+            position: relative;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        #center-container {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #ccc;
+        }
+
+        #infovis {
+            width: 100%;
+            height: 100%;
+            margin: auto;
+            overflow: hidden;
+        }
+
+        .friendship {
+            padding: 20px 25px;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .friendship:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .time {
+            color: #8e8e8e;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .delete-btn {
+            padding: 5px 10px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(131, 58, 180, 0.4);
+        }
+
+        .poster {
+            float: right;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .poster.online {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+        }
+
+        .poster.offline {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .friend-content {
+            margin-top: 10px;
+            color: #262626;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        #friendsContainer {
+            width: 100%;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            font-size: 16px;
+            color: #666;
+            width: 100%;
+        }
+
+        .section-header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        .section-header h2 {
+            color: #262626;
+            font-size: 20px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .friend-request {
+            padding: 20px 25px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #fff6e6 0%, #ffe0f0 100%);
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .friend-request:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .request-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .accept-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .accept-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(86, 171, 47, 0.4);
+        }
+
+        .reject-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .reject-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(238, 90, 90, 0.4);
+        }
+
+        #requestsContainer {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<nav class="pennbook-sidebar">
+    <div class="sidebar-logo" onclick="window.location.href='/home'">
+        <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/home" class="nav-item" data-tooltip="Home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Home</span>
+        </a>
+        <a href="/friends" class="nav-item active" data-tooltip="Friends">
+            <span class="nav-icon">👯</span>
+            <span class="nav-text">Friends</span>
+        </a>
+        <a href="/news" class="nav-item" data-tooltip="News">
+            <span class="nav-icon">📰</span>
+            <span class="nav-text">News Feed</span>
+        </a>
+        <a href="/groups" class="nav-item" data-tooltip="Groups">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Groups</span>
+        </a>
+        <a href="/chats" class="nav-item" data-tooltip="Chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">Chats</span>
+        </a>
+        <a href="/account" class="nav-item" data-tooltip="Account">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout? 👋')">
+            <span class="nav-icon">🚪</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="content-container">
+        <div class="page-header">
+            <h1><span>👯</span> Friends</h1>
+        </div>
+
+        <!-- JIT Library -->
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js"></script>
+        <script language="javascript" type="text/javascript" src="/friend_visualizer/jit.js"></script>
+        <script language="javascript" type="text/javascript" src="/friend_visualizer/friendvisualizer.js"></script>
+
+        <div id="container">
+            <div id="center-container">
+                <div id="infovis"></div>
+            </div>
+        </div>
+
+        <!-- Friend Requests Section -->
+        <div id="requestsContainer"></div>
+
+        <!-- Friends List Section -->
+        <div class="section-header">
+            <h2><span>👯</span> Your Friends</h2>
+        </div>
+        <div id="friendsContainer">
+            <div class="loading">
+                <span style="font-size: 30px; display: block; margin-bottom: 10px;">🔄</span>
+                Loading your friends...
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const deleteFriendship = async function(userId, friendId) {
+        // Try both orderings since we don't know which order the friendship was stored
+        const res1 = await fetch(`/api/users/friends?friend1=${friendId}&friend2=${userId}`, {
+            method: "DELETE"
+        });
+        const res2 = await fetch(`/api/users/friends?friend1=${userId}&friend2=${friendId}`, {
+            method: "DELETE"
+        });
+        // Success if at least one delete worked (the other may return 404 which is fine)
+        if (!res1.ok && !res2.ok) {
+            alert("There was a problem deleting the friendship.");
+        }
+        location.reload();
+    };
+
+    const acceptFriendRequest = async function(inviterId) {
+        const response = await fetch("/api/users/friends", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ friendId: inviterId })
+        });
+        if (response.ok) {
+            location.reload();
+        } else {
+            alert("There was a problem accepting the friend request.");
+        }
+    };
+
+    const rejectFriendRequest = async function(inviterId) {
+        const response = await fetch("/api/users/friends/requests/reject", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ inviterId: inviterId })
+        });
+        if (response.ok) {
+            location.reload();
+        } else {
+            alert("There was a problem rejecting the friend request.");
+        }
+    };
+</script>
+
+<script type="module">
+    const loginResponse = await fetch('/api/users/current');
+    if (!loginResponse.ok) {
+        window.location.href = "/";
+    }
+    const loginJSON = await loginResponse.json();
+    const login = loginJSON.data;
+
+    const formatter = new Intl.DateTimeFormat('en-US', {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    });
+
+    // Load and display friend requests
+    const createRequestsTable = async function(requests) {
+        if (!requests || requests.length === 0) {
+            document.getElementById("requestsContainer").innerHTML = "";
+            return;
+        }
+
+        let html = `
+            <div class="section-header">
+                <h2><span>📬</span> Friend Requests</h2>
+            </div>
+        `;
+
+        for (let i = 0; i < requests.length; i++) {
+            const request = requests[i];
+            const inviterId = request.friend1_id.S;
+            const clock = formatter.format(new Date(request.clock.S));
+
+            let username = inviterId;
+            try {
+                const userResponse = await fetch(`/api/users/${inviterId}`);
+                if (userResponse.ok) {
+                    const { data } = await userResponse.json();
+                    username = data.username.S;
+                }
+            } catch (e) {
+                console.error("Error fetching user:", e);
+            }
+
+            html += `
+                <div class="friend-request">
+                    <div class="request-info">
+                        <span class="time">${clock}</span>
+                        <div class="friend-content"><strong>${username}</strong> wants to be your friend!</div>
+                    </div>
+                    <div class="request-actions">
+                        <button class="accept-btn" onclick="acceptFriendRequest('${inviterId}')">Accept</button>
+                        <button class="reject-btn" onclick="rejectFriendRequest('${inviterId}')">Reject</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        document.getElementById("requestsContainer").innerHTML = html;
+    };
+
+    async function loadFriendRequests() {
+        try {
+            const response = await fetch('/api/users/friends/requests/all');
+            if (response.ok) {
+                const { data } = await response.json();
+                await createRequestsTable(data);
+            }
+        } catch (e) {
+            console.error("Error loading friend requests:", e);
+        }
+        setTimeout(loadFriendRequests, 15000);
+    }
+
+    await loadFriendRequests();
+
+    const createFriendsTable = async function(friends) {
+        if (friends.length === 0) {
+            document.getElementById("friendsContainer").innerHTML = `
+                <div class="loading" style="text-align: center;">
+                    <span style="font-size: 40px; display: block; margin-bottom: 15px;">🌟</span>
+                    No friends yet!<br>Search for users to make new friends.
+                </div>`;
+            return;
+        }
+
+        let html = "";
+        for (let i = 0; i < friends.length; i++) {
+            const f = friends[i];
+            const friendId = f.friend_id.S;
+            const clock = formatter.format(new Date(f.clock.S));
+            let content;
+            let online;
+            let onlineClass;
+
+            const response = await fetch(`/api/users/${friendId}`);
+            if (!response.ok) {
+                content = `You are now friends with ${friendId}.`;
+                online = "Unknown";
+                onlineClass = "offline";
+            } else {
+                const { data } = await response.json();
+                content = `🎉 You are now friends with <strong>${data.username.S}</strong>`;
+                online = data.logged_in.BOOL ? "🟢 Online" : "⚫ Offline";
+                onlineClass = data.logged_in.BOOL ? "online" : "offline";
+            }
+
+            html += `<div class="friendship" id="${friendId}">
+                <span class="time">${clock}</span>
+                <span class="poster ${onlineClass}">${online}</span></br>
+                <span class="friend-content">${content}</span></br>
+                <button class="delete-btn" onclick="deleteFriendship('${friendId}', '${login.user_id.S}')">Delete friendship</button>
+            </div>`;
+        }
+
+        document.getElementById("friendsContainer").innerHTML = html;
+    };
+
+    async function loadFriends() {
+        try {
+            const response = await fetch(`/api/users/friends/${login.user_id.S}`);
+            if (!response.ok) {
+                document.getElementById("friendsContainer").innerHTML = `
+                    <div class="loading">😕 Error loading friends.</div>`;
+                return;
+            }
+
+            const { data } = await response.json();
+            await createFriendsTable(data);
+        } catch (e) {
+            console.log(e);
+            document.getElementById("friendsContainer").innerHTML = `
+                <div class="loading">😕 Failed to load friends.</div>`;
+        }
+        setTimeout(loadFriends, 15000);
+    }
+
+    await loadFriends();
+</script>
+</body>
+</html>

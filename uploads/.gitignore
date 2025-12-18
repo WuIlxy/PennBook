@@ -1,0 +1,6 @@
+*
+!.gitignore
+!profile-pictures/
+!profile-pictures/.gitkeep
+!post-images/
+!post-images/.gitkeep

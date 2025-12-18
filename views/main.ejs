@@ -1,0 +1,359 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PennBook - Login</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style type="text/css">
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 100%);
+      position: relative;
+    }
+
+    /* Cloud animation container */
+    .clouds {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border-radius: 100px;
+      opacity: 0.7;
+      animation: float linear infinite;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 100px;
+    }
+
+    .cloud-1 {
+      width: 120px;
+      height: 40px;
+      top: 20%;
+      animation-duration: 45s;
+    }
+
+    .cloud-1::before {
+      width: 60px;
+      height: 60px;
+      top: -30px;
+      left: 20px;
+    }
+
+    .cloud-1::after {
+      width: 80px;
+      height: 50px;
+      top: -20px;
+      right: 20px;
+    }
+
+    .cloud-2 {
+      width: 100px;
+      height: 35px;
+      top: 50%;
+      animation-duration: 55s;
+      animation-delay: -10s;
+    }
+
+    .cloud-2::before {
+      width: 50px;
+      height: 50px;
+      top: -25px;
+      left: 15px;
+    }
+
+    .cloud-2::after {
+      width: 65px;
+      height: 45px;
+      top: -18px;
+      right: 15px;
+    }
+
+    .cloud-3 {
+      width: 140px;
+      height: 45px;
+      top: 70%;
+      animation-duration: 60s;
+      animation-delay: -20s;
+    }
+
+    .cloud-3::before {
+      width: 70px;
+      height: 65px;
+      top: -32px;
+      left: 25px;
+    }
+
+    .cloud-3::after {
+      width: 85px;
+      height: 55px;
+      top: -22px;
+      right: 25px;
+    }
+
+    .cloud-4 {
+      width: 90px;
+      height: 30px;
+      top: 35%;
+      animation-duration: 50s;
+      animation-delay: -30s;
+    }
+
+    .cloud-4::before {
+      width: 45px;
+      height: 45px;
+      top: -20px;
+      left: 12px;
+    }
+
+    .cloud-4::after {
+      width: 55px;
+      height: 40px;
+      top: -15px;
+      right: 12px;
+    }
+
+    @keyframes float {
+      0% {
+        left: -200px;
+      }
+      100% {
+        left: 100%;
+      }
+    }
+
+    /* Content container */
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-y: auto;
+      padding: 40px 20px;
+    }
+
+    .login-box {
+      max-width: 380px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .login-box h4 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+      font-weight: 500;
+      font-size: 28px;
+    }
+
+    .login-box .form-control {
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      padding: 12px 15px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .login-box .form-control:focus {
+      border-color: #4CAF50;
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.1);
+    }
+
+    .login-box input[type="submit"] {
+      width: 100%;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      margin-top: 10px;
+    }
+
+    .login-box input[type="submit"]:hover {
+      background-color: #45a049;
+    }
+
+    .login-box font {
+      display: block;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    .signup-box {
+      max-width: 380px;
+      width: 100%;
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .signup-box input[type="submit"] {
+      width: 100%;
+      background-color: #2196F3;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .signup-box input[type="submit"]:hover {
+      background-color: #1976D2;
+    }
+
+    /* App Title Styles */
+    .app-title {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .app-title h1 {
+      font-size: 72px;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: -2px;
+      line-height: 1;
+      text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .app-title .penn {
+      color: #011F5B;
+    }
+
+    .app-title .book {
+      color: #990000;
+    }
+
+    .app-title .tagline {
+      color: #555;
+      font-size: 18px;
+      margin-top: 10px;
+      font-weight: 300;
+      letter-spacing: 2px;
+    }
+
+    .app-title .icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+  </style>
+</head>
+
+<body>
+    <!-- Animated clouds background -->
+    <div class="clouds">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="cloud cloud-4"></div>
+    </div>
+
+    <!-- Content wrapper -->
+    <div class="content-wrapper">
+        <!-- App Title -->
+        <div class="app-title">
+            <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+            <p class="tagline">Connect with your Penn community</p>
+        </div>
+
+        <div class="login-box">
+            <h4>Welcome Back</h4>
+            <%if (message !=null) { %>
+                <font color="red">
+                    <%= message %>
+                </font>
+            <p>
+            <% } %>
+            <form id="loginForm">
+                <input type="text" name="username" size="20" class="form-control" placeholder="Username">
+                <input type="password" name="pass" size="20" class="form-control" placeholder="Password">
+                <input type="submit" value="Login">
+            </form>
+        </div>
+
+        <div class="signup-box">
+            <form action="/signup" method="get">
+                <input type="submit" value="Signup">
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        const loginResponse = await fetch('/api/users/current'); // get login
+        if (loginResponse.ok) {
+            window.location.href = "/home";
+        }
+        document.getElementById("loginForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+            const form = event.target;
+            const username = form.username.value;
+            const pass = form.pass.value;
+
+            const response = await fetch("/api/auth/checklogin", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, pass })
+            });
+            if (response.ok) {
+                const { data } = await response.json();
+                window.location.href = '/home';
+            } else {
+                alert("Incorrect username or password. Try again.");
+                return;
+            }
+        });
+    </script>
+</body>
+
+</html>

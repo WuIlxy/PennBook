@@ -1,0 +1,318 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennBook - Create Chat</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            max-width: 600px;
+            padding: 30px 20px;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .page-header h1 {
+            color: #262626;
+            font-size: 28px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .post-box {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .post-box input[type="text"] {
+            width: 100%;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 15px 20px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 15px;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .post-box input[type="text"]:focus {
+            outline: none;
+            border-color: #833ab4;
+        }
+
+        .submit-btn {
+            margin-top: 10px;
+            padding: 14px 35px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(131, 58, 180, 0.4);
+        }
+
+        #suggestions-container {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        #suggestions-container div {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #suggestions-container div:hover {
+            background: #f8f9fa;
+        }
+
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<nav class="pennbook-sidebar">
+    <div class="sidebar-logo" onclick="window.location.href='/home'">
+        <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/home" class="nav-item" data-tooltip="Home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Home</span>
+        </a>
+        <a href="/friends" class="nav-item" data-tooltip="Friends">
+            <span class="nav-icon">👯</span>
+            <span class="nav-text">Friends</span>
+        </a>
+        <a href="/news" class="nav-item" data-tooltip="News">
+            <span class="nav-icon">📰</span>
+            <span class="nav-text">News Feed</span>
+        </a>
+        <a href="/groups" class="nav-item" data-tooltip="Groups">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Groups</span>
+        </a>
+        <a href="/chats" class="nav-item active" data-tooltip="Chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">Chats</span>
+        </a>
+        <a href="/account" class="nav-item" data-tooltip="Account">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout? 👋')">
+            <span class="nav-icon">🚪</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="page-header">
+        <h1><span>✨</span> Create Chat</h1>
+    </div>
+
+    <div class="post-box">
+        <form id="postForm">
+            <input type="text" name="content" placeholder="Chat name...">
+            <div style="position: relative;">
+                <input type="text" id="search" name="user" placeholder="Search for first user to invite...">
+                <div id="suggestions-container"></div>
+            </div>
+            <input type="submit" value="✨ Create Chat" class="submit-btn">
+        </form>
+    </div>
+</div>
+
+<script type="module">
+    const loginResponse = await fetch('/api/users/current');
+    const loginJSON = await loginResponse.json();
+    const login = loginJSON.data;
+    if (!login) {
+        window.location.href = "/"; // if not logged in, send to login
+    }
+
+    const textInput = document.getElementById("search"); // get user prefix
+    const suggestionsContainer = document.getElementById("suggestions-container");
+
+    function renderSuggestions(users) { // format user suggestions
+        suggestionsContainer.innerHTML = "";
+
+        if (users.length === 0) {
+            suggestionsContainer.style.display = "none";
+            return;
+        }
+
+        users.forEach(user => {
+            const username = user.username.S;
+            if (!username) {
+                return;
+            }
+            const item = document.createElement("div");
+            item.innerHTML = username;
+
+            item.addEventListener("click", () => {
+                suggestionsContainer.innerHTML = "";
+                textInput.value = username;
+                suggestionsContainer.style.display = "none";
+            });
+
+            suggestionsContainer.appendChild(item); // append
+        });
+
+        suggestionsContainer.style.display = "block";
+    }
+
+    let debounceTimer;
+
+    textInput.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+
+        const query = textInput.value.trim();
+
+        if (query.length === 0) {
+            suggestionsContainer.innerHTML = "";
+            suggestionsContainer.style.display = "none";
+            return;
+        }
+
+        debounceTimer = setTimeout(async () => { // this is to avoid too many requests when typing
+            try {
+                const response = await fetch(`/api/users/search?prefix=${query}`); // get user suggestions
+                if (!response.ok) {
+                    suggestionsContainer.innerHTML = "";
+                    suggestionsContainer.style.display = "none";
+                    return;
+                }
+                const result = await response.json();
+                renderSuggestions(result.data.slice(0, 5)); // render suggestions
+            } catch (err) {
+                suggestionsContainer.innerHTML = "";
+                suggestionsContainer.style.display = "none";
+            }
+        }, 250); // 250 is in ms
+    });
+
+    document.addEventListener("click", (e) => { // set suggestion
+        if (!textInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+            suggestionsContainer.style.display = "none";
+        }
+    });
+
+    document.getElementById("postForm").addEventListener("submit", async function (e) {
+        e.preventDefault(); // stop normal page navigation
+
+        const form = e.target;
+        const data = new FormData(form);
+        const content = data.get("content"); // get inputs
+        const name = data.get("user");
+        if (name === login.username.S) {
+            alert("Please pick another user's name.");
+            return;
+        }
+
+        try {
+            const userRes = await fetch(`/api/users/username/${name}`);
+            const userResponse = await userRes.json();
+            const user = userResponse.data;
+
+            // Always create a new chat - previous chat history will be copied when invite is accepted
+            let chatId;
+            try {
+                const res = await fetch("/api/chats", { // also adds creator as a member
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name: content })
+                });
+                if (!res.ok) {
+                    console.error("Error:", await res.text());
+                    return;
+                }
+                const response = await res.json();
+                chatId = response.data.chatId;
+            } catch (e) {
+                console.log(e);
+            }
+            try {
+                const inviteRes = await fetch("/api/chats/invites", { // add first other member
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ chatId: chatId, invitedId: user.user_id.S })
+                });
+                if (!inviteRes.ok) {
+                    const errorData = await inviteRes.json();
+                    if (errorData.notFriends) {
+                        alert("You can only invite friends to chat. Send them a friend request first! 👋");
+                        // Still redirect to the chat (it was created), user can invite others
+                        window.location.href = "/chat?chat_id=" + chatId + "&created=true";
+                        return;
+                    }
+                    console.error("Error:", errorData);
+                    return;
+                }
+            } catch (e) {
+                console.log(e);
+            }
+            // Redirect to chat page with success message
+            window.location.href = "/chat?chat_id=" + chatId + "&created=true";
+        } catch (err) {
+            console.error("Fetch error:", err);
+            alert("Error creating chat. Please try again.");
+        }
+    });
+</script>
+</body>
+</html>

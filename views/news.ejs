@@ -1,0 +1,923 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennBook - News Feed</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .content-container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        .page-header h1 {
+            color: #262626;
+            font-size: 28px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-container input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #f0f0f0;
+            border-radius: 25px;
+            font-size: 15px;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .search-container input:focus {
+            outline: none;
+            border-color: #11998e;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(17, 153, 142, 0.1);
+        }
+
+        .search-container button {
+            padding: 14px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-container .search-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .search-container .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(17, 153, 142, 0.3);
+        }
+
+        .search-container .clear-btn {
+            background: #666;
+            color: white;
+        }
+
+        .search-container .clear-btn:hover {
+            background: #555;
+        }
+
+        .search-banner {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 2px solid #4CAF50;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .search-banner.active {
+            display: flex;
+        }
+
+        .search-banner-text {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .search-banner-close {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .search-banner-close:hover {
+            background: #388e3c;
+            transform: translateY(-2px);
+        }
+
+        /* Interests Card */
+        .interests-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            width: 100%;
+        }
+
+        .interests-card h4 {
+            color: #262626;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #interestsContainer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .interest-tag {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .interest-tag button {
+            margin-left: 10px;
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+            transition: all 0.2s ease;
+        }
+
+        .interest-tag button:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .add-interest {
+            display: flex;
+            gap: 10px;
+        }
+
+        .add-interest select {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Nunito', sans-serif;
+            background: #fafafa;
+            cursor: pointer;
+        }
+
+        .add-interest select:focus {
+            outline: none;
+            border-color: #11998e;
+        }
+
+        .add-interest button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-interest button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 58, 180, 0.3);
+        }
+
+        /* Article Styles */
+        .article {
+            padding: 25px;
+            border: none;
+            border-radius: 20px;
+            background: white;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .article:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .article-headline {
+            font-size: 18px;
+            font-weight: 800;
+            color: #262626;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .article-meta {
+            color: #8e8e8e;
+            font-size: 13px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .article-meta strong {
+            color: #666;
+        }
+
+        .article-description {
+            color: #444;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .article-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .article-actions .btn-primary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .article-actions .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(17, 153, 142, 0.3);
+        }
+
+        .like-btn {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .like-btn.liked {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+        }
+
+        .like-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .ranking-info {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            padding: 10px 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            width: 100%;
+        }
+
+        .empty-state .emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* Pagination Styles */
+        .pagination {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            width: 100%;
+        }
+
+        .pagination button {
+            padding: 12px 30px;
+            background: white;
+            color: #11998e;
+            border: 2px solid #11998e;
+            border-radius: 25px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(17, 153, 142, 0.3);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .pagination-info {
+            color: #666;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .loading-more {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<nav class="pennbook-sidebar">
+    <div class="sidebar-logo" onclick="window.location.href='/home'">
+        <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/home" class="nav-item" data-tooltip="Home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Home</span>
+        </a>
+        <a href="/friends" class="nav-item" data-tooltip="Friends">
+            <span class="nav-icon">👯</span>
+            <span class="nav-text">Friends</span>
+        </a>
+        <a href="/news" class="nav-item active" data-tooltip="News">
+            <span class="nav-icon">📰</span>
+            <span class="nav-text">News Feed</span>
+        </a>
+        <a href="/groups" class="nav-item" data-tooltip="Groups">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Groups</span>
+        </a>
+        <a href="/chats" class="nav-item" data-tooltip="Chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">Chats</span>
+        </a>
+        <a href="/account" class="nav-item" data-tooltip="Account">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout? 👋')">
+            <span class="nav-icon">🚪</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="content-container">
+        <div class="page-header">
+            <h1><span>📰</span> News Feed</h1>
+            <div class="search-container">
+                <input type="text" placeholder="Search articles..." id="searchInput" autocomplete="off">
+                <button id="searchButton" class="search-btn">Search</button>
+                <button id="clearButton" class="clear-btn" style="display: none;">Clear</button>
+            </div>
+        </div>
+
+        <div id="searchBanner" class="search-banner">
+            <span class="search-banner-text">
+                <strong>Search Results:</strong> <span id="searchQuery"></span> (<span id="resultCount"></span> results)
+            </span>
+            <button class="search-banner-close" onclick="returnToFeed()">Return to Feed</button>
+        </div>
+
+        <div class="interests-card">
+            <h4><span>💡</span> Your Interests</h4>
+            <div id="interestsContainer"></div>
+            <div class="add-interest">
+                <select id="newInterest">
+                    <option value="">Select category...</option>
+                </select>
+                <button id="addInterestBtn">Add Interest</button>
+            </div>
+        </div>
+
+        <div id="newsContainer">
+            <div class="empty-state">
+                <div class="emoji">🔄</div>
+                <p>Loading your personalized news feed...</p>
+            </div>
+        </div>
+
+        <div class="pagination" id="paginationContainer" style="display: none;">
+            <button id="prevPage">← Previous</button>
+            <span class="pagination-info" id="paginationInfo">Page 1 of 1</span>
+            <button id="nextPage">Next →</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    let userInterests = [];
+    let likedArticles = new Set();
+    let validCategories = [];
+    let isSearchMode = false;
+    let autoRefreshInterval = null;
+    let currentUserId = null;
+
+    // Get current user
+    const loginResponse = await fetch('/api/users/current');
+    if (!loginResponse.ok) {
+        window.location.href = "/";
+    }
+    const loginJSON = await loginResponse.json();
+    currentUserId = loginJSON.data.user_id.S;
+
+    // Pagination state
+    let currentPage = 0;
+    let totalPages = 0;
+    let totalCount = 0;
+    let currentSearchQuery = '';
+    const ITEMS_PER_PAGE = 10;
+
+    const formatter = new Intl.DateTimeFormat('en-US', {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+
+    async function loadCategories() {
+        try {
+            const res = await fetch('/api/news/categories');
+            if (!res.ok) {
+                console.error('Failed to load categories, status:', res.status);
+                return;
+            }
+            const data = await res.json();
+            validCategories = data.categories || [];
+
+            const select = document.getElementById('newInterest');
+            select.innerHTML = '<option value="">Select category...</option>';
+
+            validCategories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                select.appendChild(option);
+            });
+        } catch (err) {
+            console.error('Error loading categories:', err);
+        }
+    }
+
+    async function loadInterests() {
+        try {
+            const res = await fetch('/api/news/interests');
+            const data = await res.json();
+            userInterests = data.interests || [];
+            renderInterests();
+        } catch (err) {
+            console.error('Error loading interests:', err);
+        }
+    }
+
+    function renderInterests() {
+        const container = document.getElementById('interestsContainer');
+        if (userInterests.length === 0) {
+            container.innerHTML = '<p style="color: #666; font-size: 14px;">No interests yet. Add some to get personalized news!</p>';
+            return;
+        }
+
+        let html = '';
+        userInterests.forEach(interest => {
+            html += `<div class="interest-tag">
+                    ${interest}
+                    <button onclick="removeInterest('${interest}')">×</button>
+                </div>`;
+        });
+        container.innerHTML = html;
+    }
+
+    document.getElementById('addInterestBtn').onclick = async function() {
+        const select = document.getElementById('newInterest');
+        const newsType = select.value.trim();
+
+        if (!newsType) {
+            alert('Please select a category from the dropdown');
+            return;
+        }
+
+        if (userInterests.includes(newsType)) {
+            alert('You already have this interest!');
+            select.value = '';
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/news/interests', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ newsType })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                // Post status update
+                await fetch("/api/posts", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        wallUserId: currentUserId,
+                        statusUpdate: true,
+                        content: `This user is now interested in ${newsType}.`
+                    })
+                });
+                select.value = '';
+                await loadInterests();
+                returnToFeed();
+            } else {
+                if (data.suggestions && data.suggestions.length > 0) {
+                    alert(`${data.error}\n\nSuggestions:\n- ${data.suggestions.join('\n- ')}`);
+                } else {
+                    alert('Failed to add interest: ' + (data.error || 'Unknown error'));
+                }
+            }
+        } catch (err) {
+            console.error('Error adding interest:', err);
+            alert('Error adding interest');
+        }
+    };
+
+    window.removeInterest = async function(newsType) {
+        if (!confirm(`Remove interest in ${newsType}?`)) {
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/news/interests/${encodeURIComponent(newsType)}`, {
+                method: 'DELETE'
+            });
+
+            if (res.ok) {
+                // Post status update
+                await fetch("/api/posts", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        wallUserId: currentUserId,
+                        statusUpdate: true,
+                        content: `This user is no longer interested in ${newsType}.`
+                    })
+                });
+                await loadInterests();
+                returnToFeed();
+            } else {
+                const error = await res.json();
+                alert('Failed to remove interest: ' + (error.error || 'Unknown error'));
+            }
+        } catch (err) {
+            console.error('Error removing interest:', err);
+            alert('Error removing interest');
+        }
+    };
+
+    async function loadLikedArticles() {
+        try {
+            const res = await fetch('/api/news/likes');
+            if (!res.ok) {
+                console.error('Failed to load likes, status:', res.status);
+                return;
+            }
+            const data = await res.json();
+            likedArticles = new Set(data.liked_articles || []);
+        } catch (err) {
+            console.error('Error loading likes:', err);
+        }
+    }
+
+    window.toggleLike = async function(articleId) {
+        const isLiked = likedArticles.has(articleId);
+
+        try {
+            const res = await fetch(`/api/news/like/${articleId}`, {
+                method: isLiked ? 'DELETE' : 'POST'
+            });
+
+            if (res.ok) {
+                if (isLiked) {
+                    likedArticles.delete(articleId);
+                } else {
+                    likedArticles.add(articleId);
+                }
+
+                const btn = document.querySelector(`button[data-article-id="${articleId}"]`);
+                if (btn) {
+                    btn.textContent = isLiked ? '👍 Like' : '❤️ Unlike';
+                    btn.className = isLiked ? 'like-btn' : 'like-btn liked';
+                }
+            } else {
+                const error = await res.json();
+                alert('Failed to update like status: ' + (error.error || 'Unknown error'));
+            }
+        } catch (err) {
+            console.error('Error toggling like:', err);
+            alert('Error toggling like');
+        }
+    };
+
+    window.returnToFeed = async function() {
+        isSearchMode = false;
+        currentPage = 0;
+        currentSearchQuery = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchBanner').classList.remove('active');
+        document.getElementById('clearButton').style.display = 'none';
+        await loadNewsFeed();
+    };
+
+    async function loadNewsFeed(page = 0) {
+        try {
+            const res = await fetch(`/api/news/feed?page=${page}&limit=${ITEMS_PER_PAGE}`);
+            if (!res.ok) {
+                console.error('Failed to load feed, status:', res.status);
+                document.getElementById('newsContainer').innerHTML = '<div class="article">Error loading news feed. Please try again.</div>';
+                hidePagination();
+                return;
+            }
+            const data = await res.json();
+            currentPage = data.page || 0;
+            totalPages = data.totalPages || 1;
+            totalCount = data.totalCount || 0;
+
+            renderArticles(data.articles || [], false);
+            updatePagination();
+        } catch (err) {
+            console.error('Error loading news feed:', err);
+            document.getElementById('newsContainer').innerHTML = '<div class="article">Error loading news feed</div>';
+            hidePagination();
+        }
+    }
+
+    async function searchArticles(query, page = 0) {
+        try {
+            const res = await fetch(`/api/news/search?q=${encodeURIComponent(query)}&page=${page}&limit=${ITEMS_PER_PAGE}`);
+            if (!res.ok) {
+                console.error('Search failed, status:', res.status);
+                document.getElementById('newsContainer').innerHTML = '<div class="article">Search failed. Please try again.</div>';
+                hidePagination();
+                return;
+            }
+            const data = await res.json();
+
+            currentPage = data.page || 0;
+            totalPages = data.totalPages || 1;
+            totalCount = data.totalCount || 0;
+
+            document.getElementById('searchQuery').textContent = `"${query}"`;
+            document.getElementById('resultCount').textContent = totalCount;
+            document.getElementById('searchBanner').classList.add('active');
+
+            renderArticles(data.results || [], true);
+            updatePagination();
+        } catch (err) {
+            console.error('Error searching:', err);
+            document.getElementById('newsContainer').innerHTML = '<div class="article">Error searching articles</div>';
+            hidePagination();
+        }
+    }
+
+    document.getElementById('searchButton').onclick = async function() {
+        const query = document.getElementById('searchInput').value.trim();
+
+        if (!query) {
+            returnToFeed();
+            return;
+        }
+
+        isSearchMode = true;
+        currentSearchQuery = query;
+        currentPage = 0;
+        document.getElementById('clearButton').style.display = 'inline-block';
+
+        await searchArticles(query, 0);
+    };
+
+    document.getElementById('clearButton').onclick = function() {
+        returnToFeed();
+    };
+
+    document.getElementById('searchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            document.getElementById('searchButton').click();
+        }
+        if (e.key === 'Escape') {
+            returnToFeed();
+        }
+    });
+
+    function renderArticles(articles, isSearchResult = false) {
+        const container = document.getElementById('newsContainer');
+
+        if (articles.length === 0) {
+            if (isSearchResult) {
+                container.innerHTML = `<div class="empty-state">
+                    <div class="emoji">🔍</div>
+                    <p>No articles found matching your search.<br>Try different keywords.</p>
+                </div>`;
+            } else {
+                container.innerHTML = `<div class="empty-state">
+                    <div class="emoji">📰</div>
+                    <p>No articles found.<br>Add some interests to get personalized news!</p>
+                </div>`;
+            }
+            return;
+        }
+
+        let html = '';
+        articles.forEach(article => {
+            const articleId = article.articleId || article.article_id;
+            const isLiked = likedArticles.has(articleId);
+            const dateValue = article.date || article.published_date;
+            const date = dateValue ? formatter.format(new Date(dateValue + 'T00:00:00')) : 'Unknown date';
+
+            let rankingInfo = '';
+            if (isSearchResult && (article.matchCount !== undefined || article.weight !== undefined)) {
+                rankingInfo = `<div class="ranking-info">
+                    <strong>Ranking:</strong> Match Score: ${article.matchCount || 0} term(s) | Weight: ${article.weight !== undefined ? article.weight.toFixed(4) : 'N/A'}
+                </div>`;
+            }
+
+            html += `<div class="article">
+                <div class="article-headline">${article.headline || 'Untitled'}</div>
+                ${rankingInfo}
+                <div class="article-meta">
+                    <strong>Category:</strong> ${article.category || 'Uncategorized'} |
+                    <strong>Date:</strong> ${date}<br>
+                    <strong>Authors:</strong> ${article.authors || 'Unknown'}
+                </div>
+                <div class="article-description">${article.shortDescription || article.short_description || ''}</div>
+                <div class="article-actions">
+                    <a href="${article.link || '#'}" target="_blank" class="btn btn-primary">Read Article</a>
+                    <button class="like-btn ${isLiked ? 'liked' : ''}"
+                            data-article-id="${articleId}"
+                            onclick="toggleLike('${articleId}')">
+                        ${isLiked ? '❤️ Unlike' : '👍 Like'}
+                    </button>
+                </div>
+            </div>`;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function startAutoRefresh() {
+        if (autoRefreshInterval) {
+            clearInterval(autoRefreshInterval);
+        }
+
+        autoRefreshInterval = setInterval(() => {
+            if (!isSearchMode) {
+                loadNewsFeed(currentPage);
+            }
+        }, 60000);
+    }
+
+    function updatePagination() {
+        const container = document.getElementById('paginationContainer');
+        const info = document.getElementById('paginationInfo');
+        const prevBtn = document.getElementById('prevPage');
+        const nextBtn = document.getElementById('nextPage');
+
+        if (totalPages <= 1) {
+            container.style.display = 'none';
+            return;
+        }
+
+        container.style.display = 'flex';
+        info.textContent = `Page ${currentPage + 1} of ${totalPages}`;
+
+        prevBtn.disabled = currentPage === 0;
+        nextBtn.disabled = currentPage >= totalPages - 1;
+    }
+
+    function hidePagination() {
+        document.getElementById('paginationContainer').style.display = 'none';
+    }
+
+    document.getElementById('prevPage').onclick = async function() {
+        if (currentPage > 0) {
+            const newPage = currentPage - 1;
+            if (isSearchMode && currentSearchQuery) {
+                await searchArticles(currentSearchQuery, newPage);
+            } else {
+                await loadNewsFeed(newPage);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    document.getElementById('nextPage').onclick = async function() {
+        if (currentPage < totalPages - 1) {
+            const newPage = currentPage + 1;
+            if (isSearchMode && currentSearchQuery) {
+                await searchArticles(currentSearchQuery, newPage);
+            } else {
+                await loadNewsFeed(newPage);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
+    (async function() {
+        // Load all data in parallel for faster page load
+        await Promise.all([
+            loadCategories(),
+            loadInterests(),
+            loadLikedArticles(),
+            loadNewsFeed()
+        ]);
+        startAutoRefresh();
+    })();
+</script>
+</body>
+</html>

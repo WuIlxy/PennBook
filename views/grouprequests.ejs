@@ -1,0 +1,349 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennBook - Group Requests</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #5f2c82 0%, #49a09d 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .content-container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+        }
+
+        .page-header h1 {
+            color: #262626;
+            font-size: 28px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .request {
+            padding: 20px 25px;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            width: 100%;
+        }
+
+        #requestsContainer {
+            width: 100%;
+        }
+
+        .request:hover {
+            transform: translateY(-3px);
+        }
+
+        .request-info {
+            font-size: 15px;
+            color: #262626;
+            margin-bottom: 15px;
+        }
+
+        .request-info strong {
+            color: #5f2c82;
+        }
+
+        .invite-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .invite-buttons button {
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .invite-buttons .accept-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .invite-buttons .accept-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(17, 153, 142, 0.3);
+        }
+
+        .invite-buttons .decline-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+        }
+
+        .invite-buttons .decline-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(238, 90, 90, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .empty-state .emoji {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            font-size: 16px;
+            color: #666;
+            width: 100%;
+        }
+
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<nav class="pennbook-sidebar">
+    <div class="sidebar-logo" onclick="window.location.href='/home'">
+        <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/home" class="nav-item" data-tooltip="Home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Home</span>
+        </a>
+        <a href="/friends" class="nav-item" data-tooltip="Friends">
+            <span class="nav-icon">👯</span>
+            <span class="nav-text">Friends</span>
+        </a>
+        <a href="/news" class="nav-item" data-tooltip="News">
+            <span class="nav-icon">📰</span>
+            <span class="nav-text">News Feed</span>
+        </a>
+        <a href="/groups" class="nav-item active" data-tooltip="Groups">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Groups</span>
+        </a>
+        <a href="/chats" class="nav-item" data-tooltip="Chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">Chats</span>
+        </a>
+        <a href="/account" class="nav-item" data-tooltip="Account">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout? 👋')">
+            <span class="nav-icon">🚪</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="content-container">
+        <div class="page-header">
+            <h1><span>📋</span> Group Join Requests</h1>
+        </div>
+
+        <div id="requestsContainer">
+            <div class="loading">
+                <span style="font-size: 30px; display: block; margin-bottom: 10px;">🔄</span>
+                Loading requests...
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    const loginResponse = await fetch('/api/users/current'); // check login
+    if (!loginResponse.ok) {
+        window.location.href = "/";
+    }
+    const loginJSON = await loginResponse.json();
+    const login = loginJSON.data;
+    const urlParams = new URLSearchParams(window.location.search); // get group
+    const groupId = urlParams.get("group_id");
+    if (!groupId) {
+        window.location.href = "/groups"; // send home if no group ID
+    }
+    const response = await fetch(`/api/groups/${groupId}`);
+    const { data } = await response.json();
+    if (data.creator_id.S !== login.user_id.S) {
+        window.location.href = "/groups"; // send home if not creator
+    }
+    let userCache = {};
+
+    async function getUsername(userId) { // get user's username
+        if (userCache[userId]) {
+            return userCache[userId];
+        }
+        try {
+            const response = await fetch(`/api/users/${userId}`);
+            const { data } = await response.json();
+            const username = data.username.S;
+            userCache[userId] = username;
+            return username;
+        } catch (e) {
+            return userId;
+        }
+    }
+
+    async function getGroupName(groupId) { // get group name from id
+        try {
+            const response = await fetch(`/api/groups/${groupId}`);
+            const { data } = await response.json();
+            return data.group_name.S;
+        } catch (e) {
+            return groupId;
+        }
+    }
+
+    async function acceptRequest(requesterId, groupId) {
+        try {
+            const response = await fetch('/api/groups/members', { // add group member (checks for request on backend)
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ group_id: groupId, user_id: requesterId })
+            });
+
+            if (response.ok) {
+                window.location.href = `/group?group_id=${groupId}`;
+            } else {
+                console.log(await response.json());
+                alert('Failed to accept request');
+            }
+        } catch (e) {
+            console.error(e);
+            alert('Error accepting request');
+        }
+    }
+
+    async function declineRequest(requesterId, groupId) {
+        try {
+            const response = await fetch('/api/groups/requests', { // reject chat invite
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ group_id: groupId, user_id: requesterId })
+            });
+
+            if (response.ok) {
+                await loadRequests();
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function loadRequests() {
+        try {
+            const response = await fetch(`/api/groups/requests/all?group_id=${groupId}`); // get all of a group's requests
+            if (!response.ok) {
+                document.getElementById('requestsContainer').innerHTML = `
+                    <div class="loading">Error loading requests</div>`;
+                return;
+            }
+
+            const { data } = await response.json();
+
+            if (data.length === 0) {
+                document.getElementById('requestsContainer').innerHTML = `
+                    <div class="empty-state">
+                        <div class="emoji">📭</div>
+                        <p>No pending requests</p>
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            for (const request of data) {
+                const requesterId = request.user_id.S; // format all requests
+                const groupId = request.group_id.S;
+                const username = await getUsername(requesterId);
+                const groupName = await getGroupName(groupId);
+
+                html += `
+                    <div class="request">
+                        <div class="request-info">
+                            <strong>${username}</strong> requested to join <strong>${groupName}</strong>
+                        </div>
+                        <div class="invite-buttons">
+                            <button class="accept-btn" onclick="acceptRequest('${requesterId}', '${groupId}')">✓ Accept</button>
+                            <button class="decline-btn" onclick="declineRequest('${requesterId}', '${groupId}')">✗ Decline</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('requestsContainer').innerHTML = html;
+        } catch (e) {
+            console.error(e);
+            document.getElementById('requestsContainer').innerHTML = `
+                <div class="loading">Failed to load requests</div>`;
+        }
+
+        setTimeout(loadRequests, 5000); // 5 second timer, reload
+    }
+
+    window.acceptRequest = acceptRequest;
+    window.declineRequest = declineRequest;
+
+    await loadRequests();
+</script>
+</body>
+</html>

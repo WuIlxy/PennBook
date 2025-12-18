@@ -1,0 +1,671 @@
+<!--
+ * PennBook Frontend Template
+ * This file is part of a portfolio display.
+ * Original implementation has been preserved to demonstrate frontend architecture.
+ * Backend APIs that this template calls have been sanitized.
+ -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PennBook - Chat</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/sidebar.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style type="text/css">
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+            min-height: 100vh;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            padding: 30px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .content-container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+        }
+
+        .page-header h1 {
+            color: #262626;
+            font-size: 28px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .invite-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .invite-section .form-control {
+            border-radius: 10px;
+            border: 2px solid #eee;
+            padding: 12px 15px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .invite-section .form-control:focus {
+            border-color: #833ab4;
+            box-shadow: none;
+        }
+
+        .invite-btn {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .invite-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 58, 180, 0.3);
+        }
+
+        .messages-box {
+            border: none;
+            border-radius: 20px;
+            padding: 25px;
+            height: 400px;
+            overflow-y: auto;
+            background: white;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px 20px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #f0f0f0 100%);
+        }
+
+        .message-sender {
+            font-weight: 700;
+            color: #833ab4;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #8e8e8e;
+            margin-left: 10px;
+        }
+
+        .message-content {
+            margin-top: 8px;
+            color: #262626;
+            line-height: 1.5;
+        }
+
+        .send-box {
+            display: flex;
+            gap: 12px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .send-box input {
+            flex: 1;
+            border-radius: 25px;
+            border: 2px solid #eee;
+            padding: 12px 20px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .send-box input:focus {
+            border-color: #833ab4;
+            outline: none;
+        }
+
+        .send-btn {
+            padding: 12px 30px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(131, 58, 180, 0.3);
+        }
+
+        .success-banner {
+            display: none;
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 8px 25px rgba(86, 171, 47, 0.4);
+            animation: slideDown 0.3s ease;
+            width: 100%;
+        }
+
+        .success-banner.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .leave-btn {
+            margin-top: 20px;
+            padding: 14px 28px;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .leave-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(238, 90, 90, 0.3);
+        }
+
+        #suggestions-container {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        #suggestions-container div {
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #suggestions-container div:hover {
+            background: #f8f9fa;
+        }
+
+        .members-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .members-section h4 {
+            margin: 0 0 15px 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #262626;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .members-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .member-tag {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .member-tag:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .member-tag.you {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<nav class="pennbook-sidebar">
+    <div class="sidebar-logo" onclick="window.location.href='/home'">
+        <h1><span class="penn">Penn</span><span class="book">Book</span></h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="/home" class="nav-item" data-tooltip="Home">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">Home</span>
+        </a>
+        <a href="/friends" class="nav-item" data-tooltip="Friends">
+            <span class="nav-icon">👯</span>
+            <span class="nav-text">Friends</span>
+        </a>
+        <a href="/news" class="nav-item" data-tooltip="News">
+            <span class="nav-icon">📰</span>
+            <span class="nav-text">News Feed</span>
+        </a>
+        <a href="/groups" class="nav-item" data-tooltip="Groups">
+            <span class="nav-icon">👥</span>
+            <span class="nav-text">Groups</span>
+        </a>
+        <a href="/chats" class="nav-item active" data-tooltip="Chats">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">Chats</span>
+        </a>
+        <a href="/account" class="nav-item" data-tooltip="Account">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-text">Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/logout" class="logout-btn" onclick="return confirm('Are you sure you want to logout? 👋')">
+            <span class="nav-icon">🚪</span>
+            <span>Log Out</span>
+        </a>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="content-container">
+        <div class="page-header">
+            <h1><span>💬</span> <span id="chatName">Chat</span></h1>
+        </div>
+
+        <div class="success-banner" id="successBanner">
+            <span>🎉 Chat created successfully! Invite more friends to join.</span>
+        </div>
+
+        <div class="invite-section">
+            <div style="display: flex; gap: 12px; position: relative;">
+                <input type="text" id="search" name="user" class="form-control" placeholder="Search for username to invite...">
+                <button id="searchbutton" class="invite-btn">✨ Invite</button>
+                <div id="suggestions-container"></div>
+            </div>
+        </div>
+
+        <div class="members-section">
+            <h4><span>👥</span> Chat Members</h4>
+            <div class="members-list" id="membersList">
+                <span style="color: #999; font-size: 14px;">Loading members...</span>
+            </div>
+        </div>
+
+        <div class="messages-box" id="messagesBox">
+            <div style="text-align: center; color: #999;">
+                <span style="font-size: 30px; display: block; margin-bottom: 10px;">🔄</span>
+                Loading messages...
+            </div>
+        </div>
+
+        <div class="send-box">
+            <input type="text" id="messageInput" placeholder="Type a message...">
+            <button class="send-btn" onclick="sendMessage()">Send →</button>
+        </div>
+
+        <button class="leave-btn" onclick="leaveChat()">🚪 Leave Chat</button>
+    </div>
+</div>
+
+<script type="module">
+    const loginResponse = await fetch('/api/users/current'); // check login
+    if (!loginResponse.ok) {
+        window.location.href = "/";
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const chatId = urlParams.get('chat_id'); // get chat ID
+
+    // Show success banner if chat was just created
+    if (urlParams.get('created') === 'true') {
+        document.getElementById('successBanner').classList.add('show');
+        // Remove the created param from URL without refreshing
+        const newUrl = window.location.pathname + '?chat_id=' + chatId;
+        window.history.replaceState({}, '', newUrl);
+        // Auto-hide the banner after 5 seconds
+        setTimeout(() => {
+            document.getElementById('successBanner').classList.remove('show');
+        }, 5000);
+    }
+
+    const textInput = document.getElementById("search");
+    const searchButton = document.getElementById("searchbutton");
+    const suggestionsContainer = document.getElementById("suggestions-container");
+
+    function renderSuggestions(users) {
+        suggestionsContainer.innerHTML = "";
+
+        if (users.length === 0) {
+            suggestionsContainer.style.display = "none";
+            return;
+        }
+
+        users.forEach(user => { // for each user, add to suggestions
+            const username = user.username.S;
+            if (!username) {
+                return;
+            }
+            const item = document.createElement("div");
+            item.innerHTML = username;
+
+            item.addEventListener("click", () => {
+                suggestionsContainer.innerHTML = "";
+                textInput.value = username;
+                suggestionsContainer.style.display = "none";
+            });
+
+            suggestionsContainer.appendChild(item); // add new suggestion
+        });
+
+        suggestionsContainer.style.display = "block";
+    }
+
+    let debounceTimer;
+
+    textInput.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+
+        const query = textInput.value.trim();
+
+        if (query.length === 0) {
+            suggestionsContainer.innerHTML = "";
+            suggestionsContainer.style.display = "none";
+            return;
+        }
+
+        debounceTimer = setTimeout(async () => { // this is to avoid too many requests when typing
+            try {
+                const response = await fetch(`/api/users/search?prefix=${query}`); // get users with prefix
+                if (!response.ok) {
+                    suggestionsContainer.innerHTML = "";
+                    suggestionsContainer.style.display = "none";
+                    return;
+                }
+                const result = await response.json();
+                renderSuggestions(result.data.slice(0, 5)); // format first 5
+            } catch (err) {
+                suggestionsContainer.innerHTML = "";
+                suggestionsContainer.style.display = "none";
+            }
+        }, 250); // 250 is in ms
+    });
+
+    document.addEventListener("click", (e) => { // remove recommendations box by clicking somewhere else
+        if (!textInput.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+            suggestionsContainer.style.display = "none";
+        }
+    });
+
+    searchButton.onclick = async function() {
+        const username = textInput.value.trim();
+        if (!username) {
+            return;
+        }
+
+        const userRes = await fetch(`/api/users/username/${username}`); // find user with this name
+        if (!userRes.ok) {
+            alert("User not found 😕");
+            return;
+        }
+        const userResponse = await userRes.json();
+        const user = userResponse.data;
+        const inviteRes = await fetch("/api/chats/invites", { // invite user
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chatId: chatId, invitedId: user.user_id.S })
+        });
+        if (inviteRes.ok) {
+            suggestionsContainer.innerHTML = "";
+            textInput.value = "";
+            alert("Invite sent! 🎉");
+        } else {
+            const errorData = await inviteRes.json();
+            if (errorData.notFriends) {
+                alert("You can only invite friends to chat. Send them a friend request first! 👋");
+            } else {
+                alert("Cannot invite user 😕");
+            }
+        }
+    };
+
+    textInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+            suggestionsContainer.style.display = "none";
+            searchButton.click();
+        }
+    });
+</script>
+
+<script type="module">
+    const urlParams = new URLSearchParams(window.location.search);
+    const chatId = urlParams.get('chat_id');
+    let currentUserId = null;
+    let userCache = {};
+
+    const loginResponse = await fetch('/api/users/current');
+    if (!loginResponse.ok) {
+        window.location.href = "/"; // if user is not logged in, send to login
+    }
+    const loginJSON = await loginResponse.json();
+    currentUserId = loginJSON.data.user_id.S;
+
+    async function loadChatInfo() { // load chat information
+        try {
+            const response = await fetch(`/api/chats/${chatId}`); // fetch chat
+            if (!response.ok) {
+                window.location.href = '/chats';
+                return;
+            }
+            const { data } = await response.json();
+            document.getElementById('chatName').textContent = data.chat_name.S; // set content
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    async function loadChatMembers() { // load members of this chat
+        try {
+            const response = await fetch(`/api/chats/users/${chatId}`);
+            if (!response.ok) {
+                document.getElementById('membersList').innerHTML = '<span style="color: #999;">Could not load members</span>';
+                return;
+            }
+            const { data } = await response.json();
+            const membersList = document.getElementById('membersList');
+
+            if (!data || data.length === 0) {
+                membersList.innerHTML = '<span style="color: #999;">No members found</span>';
+                return;
+            }
+
+            // Filter out current user and fetch usernames
+            const otherMembers = data.filter(m => m.member_id.S !== currentUserId);
+
+            if (otherMembers.length === 0) {
+                membersList.innerHTML = '<span style="color: #999;">You are the only member</span>';
+                return;
+            }
+
+            let html = '';
+            for (const member of otherMembers) {
+                const username = await getUsername(member.member_id.S);
+                const userId = member.member_id.S;
+                html += `<span class="member-tag" onclick="window.location.href='/user?user_id=${userId}'">${username}</span>`;
+            }
+            membersList.innerHTML = html;
+        } catch (e) {
+            console.error('Error loading members:', e);
+            document.getElementById('membersList').innerHTML = '<span style="color: #999;">Error loading members</span>';
+        }
+    }
+
+    async function getUsername(userId) { // get username from user id
+        if (userCache[userId]) {
+            return userCache[userId];
+        }
+        try {
+            const response = await fetch(`/api/users/${userId}`); // fetch user
+            const { data } = await response.json();
+            const username = data.username.S;
+            userCache[userId] = username;
+            return username; // return username
+        } catch (e) {
+            return "Deleted user"; // set to deleted if user no longer exists
+        }
+    }
+
+    async function loadMessages() {
+        try {
+            const response = await fetch(`/api/chats/messages/chat/${chatId}`); // get chat info
+            if (!response.ok) return; // make sure it exists
+
+            const { data } = await response.json();
+            const messagesBox = document.getElementById('messagesBox'); // set message box
+
+            const sortedMessages = data.sort((a, b) => { // sort messages by time
+                return new Date(a.clock.S) - new Date(b.clock.S);
+            });
+
+            let html = '';
+            for (const msg of sortedMessages) {
+                const username = await getUsername(msg.sender_id.S);
+                const time = new Date(msg.clock.S).toLocaleString();
+                html += `
+                    <div class="message">
+                        <span class="message-sender">${username}</span>
+                        <span class="message-time">${time}</span>
+                        <div class="message-content">${msg.content.S}</div>
+                    </div>
+                `; // format message
+            }
+            messagesBox.innerHTML = html || '<p style="text-align:center; color:#999;">No messages yet. Start the conversation! 💬</p>';
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        } catch (e) {
+            console.error(e);
+        }
+
+        setTimeout(loadMessages, 3000); // re-check for more messages every 3 seconds
+    }
+
+    window.sendMessage = async function() {
+        const input = document.getElementById('messageInput');
+        const content = input.value.trim(); // get input value
+        if (!content) return;
+
+        try {
+            const response = await fetch('/api/chats/messages', { // send message
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chatId, content })
+            });
+
+            if (response.ok) {
+                input.value = '';
+                await loadMessages();
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    };
+
+    window.leaveChat = async function() {
+        if (!confirm('Are you sure you want to leave this chat? 👋')) return; // confirm
+
+        try {
+            const response = await fetch('/api/chats/member', { // delete current user from chat
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chatId })
+            });
+
+            if (response.ok) {
+                window.location.href = '/chats'; // redirect to chat page
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    };
+
+    document.getElementById('messageInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage(); // send message on enter
+        }
+    });
+
+    await loadChatInfo();
+    await loadChatMembers();
+    await loadMessages();
+</script>
+</body>
+</html>
